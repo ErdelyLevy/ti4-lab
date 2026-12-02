@@ -896,10 +896,11 @@ export const draftStore = createStore<DraftV2State>()(
         }),
 
       randomizeMap: () =>
-        set(({ draft }) => {
+        set(({ draft, factionPool }) => {
           const result = coreRerollMap(
             draft.settings,
             draft.slices.map((slice) => systemIdsInSlice(slice)),
+            getDraftableFactions(factionPool, draft.availableFactions),
           );
 
           if (!result) {
@@ -980,14 +981,15 @@ export const draftStore = createStore<DraftV2State>()(
             draft.availableFactions,
           );
 
-          const rawSlices = config.generateSlices(
-            draft.settings.numSlices,
-            availableSystems,
-            {
-              ...draft.settings.sliceGenerationConfig,
-              minorFactionPool,
-            },
-          );
+          const generationConfig = {
+            ...draft.settings.sliceGenerationConfig,
+            minorFactionPool,
+          };
+          const rawSlices = config.generateSlicesForMap
+            ? config.generateSlicesForMap(
+                draft.settings.numSlices, availableSystems, generationConfig, draft.presetMap,
+              )
+            : config.generateSlices(draft.settings.numSlices, availableSystems, generationConfig);
 
           if (rawSlices) {
             draft.slices = systemIdsToSlices(

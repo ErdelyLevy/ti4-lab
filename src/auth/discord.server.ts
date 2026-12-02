@@ -1,4 +1,4 @@
-// Discord OAuth2 (authorization code, `identify` scope only).
+import { getBaseUrl } from "~/env.server";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -33,7 +33,7 @@ export const DEV_USER: DiscordUser = {
 export function redirectUri(request: Request) {
   return (
     process.env.DISCORD_OAUTH_REDIRECT_URI ??
-    new URL("/auth/discord/callback", request.url).toString()
+    new URL("/auth/discord/callback", process.env.BASE_URL ? getBaseUrl() : request.url).toString()
   );
 }
 

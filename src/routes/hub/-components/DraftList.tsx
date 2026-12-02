@@ -10,6 +10,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 import { factions } from "~/data/factionData";
+import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { editHubDraft, type HubDraft, type HubDraftsPage, type HubSearch } from "~/server/hub.functions";
 import { HUB_PAGE_SIZE } from "~/utils/hubPagination";
 import { ButtonLink, IconButton, Menu, MenuItem, MenuSeparator, Segmented, TextInput, cx, notify } from "~/ui";
@@ -110,6 +111,7 @@ export function DraftList({ page, isOwner }: { page: HubDraftsPage; isOwner: boo
 }
 
 function DraftRow({ draft, isOwner, onRename }: { draft: HubDraft; isOwner: boolean; onRename: () => void }) {
+  const baseUrl = useBaseUrl();
   const router = useRouter();
   const status = draftStatus(draft);
   const progress = draftProgress(draft);
@@ -122,7 +124,7 @@ function DraftRow({ draft, isOwner, onRename }: { draft: HubDraft; isOwner: bool
   };
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(new URL(href, window.location.origin).toString());
+    await navigator.clipboard.writeText(new URL(href, baseUrl).toString());
     notify({ tone: "success", title: "Link copied", message: draftTitle(draft) });
   };
 

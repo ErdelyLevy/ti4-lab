@@ -42,19 +42,19 @@ export const Route = createFileRoute("/maps/$slug")({
   loader: async ({ params }) => ({
     preset: await getPresetMap({ data: params.slug }),
   }),
-  head: ({ loaderData }) => ({
-    meta: loaderData ? presetMeta(loaderData.preset) : [],
+  head: ({ loaderData, match }) => ({
+    meta: loaderData ? presetMeta(loaderData.preset, match.context.baseUrl) : [],
   }),
   component: MapDetail,
 });
 
-function presetMeta(preset: PresetMapRecord) {
+function presetMeta(preset: PresetMapRecord, baseUrl: string) {
   const title = `${preset.name} - TI4 Lab`;
   const description = preset.description
     ? `${preset.description} — by ${preset.author}`
     : `Map by ${preset.author}`;
-  const imageUrl = presetImageUrl(preset, "https://tidraft.com");
-  const url = `https://tidraft.com/maps/${preset.slug}`;
+  const imageUrl = presetImageUrl(preset, baseUrl);
+  const url = `${baseUrl}/maps/${preset.slug}`;
 
   return [
     { title },

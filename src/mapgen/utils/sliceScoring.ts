@@ -9,6 +9,7 @@ import {
 } from "~/stats";
 import { systemStats } from "~/utils/system";
 import { buildHexGraph, getGraphDistance, HexGraph } from "~/utils/hexDistance";
+import { matchesLarge6pMap } from "../mapConfigs";
 
 /**
  * Simple slice scoring algorithm based on ti4-map-lab.
@@ -60,7 +61,7 @@ const PATH_ANOMALY_PENALTIES: {
   },
 ];
 
-/** Tile index -> the home indices tied for closest to it (within distance 2). */
+/** Tile index -> the home indices tied for closest to it within the scoring range. */
 type TileOwnership = Map<number, number[]>;
 
 function getHomeIndices(map: TiMap): number[] {
@@ -125,7 +126,7 @@ function buildEquidistantGraph(map: TiMap, baseGraph: HexGraph): HexGraph {
 
 /**
  * Decide which homes own each system tile (excluding Mecatol Rex): a tile
- * belongs to the home(s) closest to it within distance 2. Homes tied for
+ * belongs to the home(s) closest to it within the scoring range. Homes tied for
  * closest share it, each receiving 1/N of its value.
  */
 function getTileOwnership(
@@ -135,6 +136,7 @@ function getTileOwnership(
 ): TileOwnership {
   const equidistantGraph = buildEquidistantGraph(map, graph);
   const ownership: TileOwnership = new Map();
+  const range = matchesLarge6pMap(map) ? 3 : 2;
 
   for (let i = 1; i < map.length; i++) {
     const tile = map[i];
@@ -143,7 +145,7 @@ function getTileOwnership(
     const distances = homeIndices.map((h) =>
       getGraphDistance(equidistantGraph, h, i),
     );
-    const inRange = distances.filter((d) => d > 0 && d <= 2);
+    const inRange = distances.filter((d) => d > 0 && d <= range);
     if (inRange.length === 0) continue;
 
     const minDistance = Math.min(...inRange);
@@ -175,7 +177,8 @@ function mecatolPathModifiers(
   if (pathToMecatol === Infinity) return [];
 
   const modifiers: SliceValueModifier[] = [];
-  const pathDifference = BASELINE_PATH_TO_MECATOL - pathToMecatol;
+  const baseline = matchesLarge6pMap(map) ? 4 : BASELINE_PATH_TO_MECATOL;
+  const pathDifference = baseline - pathToMecatol;
   if (pathDifference !== 0) {
     const direction = pathDifference > 0 ? "closer" : "further";
     modifiers.push({

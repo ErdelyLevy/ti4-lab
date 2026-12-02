@@ -20,5 +20,29 @@ const prodEnv = {
 };
 
 export function initEnv() {
-  global.env = process.env.NODE_ENV === "production" ? prodEnv : localEnv;
+  const defaults = process.env.NODE_ENV === "production" ? prodEnv : localEnv;
+  global.env = { ...defaults, baseUrl: getBaseUrl() };
+}
+
+export function getBaseUrl() {
+  const configured = process.env.BASE_URL;
+  if (!configured) {
+    return process.env.NODE_ENV === "production"
+      ? prodEnv.baseUrl
+      : localEnv.baseUrl;
+  }
+  const url = new URL(configured);
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error(
+      "BASE_URL must be an HTTP(S) origin, such as https://draft.example.org",
+    );
+  }
+  return url.origin;
 }

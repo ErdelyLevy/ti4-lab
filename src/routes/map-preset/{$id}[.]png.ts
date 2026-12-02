@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { redirectToImage } from "~/utils/imageResponse.server";
+import { pngResponse, redirectToImage } from "~/utils/imageResponse.server";
 import {
   presetMapById,
   updatePresetMapImageUrl,
 } from "~/drizzle/presetMap.server";
 import { decodeMapString } from "~/mapgen/utils/mapStringCodec";
 import { generateMapGeneratorImageBuffer } from "~/skiaRendering/mapGeneratorImage.server";
-import { syncPresetMapImageToR2 } from "~/utils/syncImageToR2.server";
+import { r2ImagesEnabled, syncPresetMapImageToR2 } from "~/utils/syncImageToR2.server";
 
 export const Route = createFileRoute("/map-preset/{$id}.png")({
   server: {
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/map-preset/{$id}.png")({
         }
 
         const imageBuffer = await generateMapGeneratorImageBuffer(decoded.map);
+        if (!r2ImagesEnabled) return pngResponse(imageBuffer);
         const cdnUrl = await syncPresetMapImageToR2(preset.id, imageBuffer);
         await updatePresetMapImageUrl(preset.id, cdnUrl);
 

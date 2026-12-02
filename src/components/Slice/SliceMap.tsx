@@ -28,7 +28,8 @@ export function SliceMap({
   const { ref, width } = useDimensions<HTMLDivElement>();
   const gap = 6;
   const radius = calculateMaxHexWidthRadius(sliceConcentricCircles, width, gap);
-  const height = calcHexHeight(radius) * sliceHeight + gap;
+  const height = calcHexHeight(radius) * sliceHeight +
+    (sliceConcentricCircles > 1 ? gap * sliceHeight + 10 : gap);
   return (
     <MapContext.Provider
       value={{

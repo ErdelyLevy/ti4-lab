@@ -36,6 +36,7 @@ import { DraftConfigurationPanel } from "./-components/DraftConfigurationPanel";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
 import { useDraftSettingsBuilder, useDraftNavigation } from "./-hooks";
 import { buildInitialTexasDraft } from "~/draft/buildInitialDraft";
+import { isLarge6p } from "~/draft/large6p/config";
 import {
   getTexasSlotCounts,
   TEXAS_TILES_PER_PLAYER,
@@ -175,26 +176,25 @@ function DraftPrechoice() {
   const mapType = hoveredMapType ?? map.selectedMapType;
   const playerCount = player.players.length;
 
-  const maxSlices = useMemo(() => {
+  const availableSlices = useMemo(() => {
     const tileGameSets: GameSet[] =
       draftMode === "twilightFalls"
         ? ["base", "pok", "te"]
         : content.getTileGameSets();
-    return Math.max(
-      playerCount,
-      getMaxAvailableSlices(
-        map.selectedMapType,
-        tileGameSets,
-        !!faction.minorFactionsMode,
-      ),
+    return getMaxAvailableSlices(
+      map.selectedMapType,
+      tileGameSets,
+      !!faction.minorFactionsMode,
     );
   }, [
     content,
     draftMode,
     faction.minorFactionsMode,
     map.selectedMapType,
-    playerCount,
   ]);
+  const maxSlices = Math.max(playerCount, availableSlices);
+  const largePoolTooSmall = !mapSlicesString && isLarge6p(map.selectedMapType) &&
+    availableSlices < playerCount;
 
   const { buildDraftSettings } = useDraftSettingsBuilder(sliceSettings);
   const { navigateToDraft } = useDraftNavigation(discordData);
@@ -214,6 +214,7 @@ function DraftPrechoice() {
   const texasReason = `Texas style deals ${TEXAS_TILES_PER_PLAYER} tiles per player (${texasSlots.dealtTiles} total), but ${MAPS[map.selectedMapType].title} has ${texasSlots.openSlots} open systems, so the galaxy can't be completed. Choose a different map to use Texas style.`;
 
   const handleContinue = () => {
+    if (largePoolTooSmall) return;
     if (draftMode === "twilightFalls") {
       const draftType = map.selectedMapType;
 
@@ -462,6 +463,11 @@ function DraftPrechoice() {
                   {texasReason}
                 </p>
               )}
+              {largePoolTooSmall && (
+                <Notice tone="warning" title="More system tiles needed">
+                  Enable more tile sets to fill six slices and the shared map.
+                </Notice>
+              )}
 
               <div className={classes.config}>
                 {draftMode === "base" && (
@@ -508,6 +514,7 @@ function DraftPrechoice() {
                 block
                 icon={<IconPlayerPlay size={18} />}
                 className={classes.commit}
+                disabled={largePoolTooSmall}
                 {...continueHandlers}
               >
                 {commitLabel}
@@ -540,7 +547,7 @@ function DraftPrechoice() {
             </small>
             <b>{MODE_LABELS[draftMode]}</b>
           </span>
-          <Button variant="primary" {...continueHandlers}>
+          <Button variant="primary" disabled={largePoolTooSmall} {...continueHandlers}>
             {draftMode === "texasStyle" ? "Start draft" : "Continue"}
           </Button>
         </div>

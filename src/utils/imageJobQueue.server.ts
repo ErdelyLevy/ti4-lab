@@ -5,7 +5,7 @@ import {
   generateDraftSlicesImage,
   generatePresetDraftImage,
 } from "~/skiaRendering/slicesImageGenerator.server";
-import { syncImageToR2 } from "~/utils/syncImageToR2.server";
+import { r2ImagesEnabled, syncImageToR2 } from "~/utils/syncImageToR2.server";
 import { db } from "~/drizzle/config.server";
 import { drafts } from "~/drizzle/schema.server";
 import { eq } from "drizzle-orm";
@@ -28,6 +28,7 @@ export function enqueueImageJob(
   urlName: string,
   isComplete: boolean,
 ) {
+  if (!r2ImagesEnabled) return;
   const job: ImageJob = {
     id: `${draftId}-${isComplete ? "complete" : "incomplete"}-${Date.now()}`,
     urlName,

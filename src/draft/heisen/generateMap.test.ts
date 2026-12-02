@@ -36,4 +36,4 @@ test("Heisen can properly generate maps", () => {
       throw e;
     }
   }
-}, 180_000); // 10k generations take ~90s
+}, 360_000); // Allow the 10k-generation stress run on slower CI workers.

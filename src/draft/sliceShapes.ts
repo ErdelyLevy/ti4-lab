@@ -1,3 +1,18 @@
+// Home-relative offsets for the northern seat. Each other seat is a 60° rotation.
+// The first six positions use only rings 3 and 4. The last is the equidistant
+// in ring 2, three steps from each of the two neighboring homes.
+export const LARGE_6P_SLICE: [number, number][] = [
+  [1, 0],
+  [0, 1],
+  [-1, 1],
+  [1, 1],
+  [-1, 2],
+  [-2, 2],
+  [0, 2],
+  [0, 3],
+  [1, 2],
+];
+
 /**
  * Slices shapres as used by TTPG.
  * Different from the shapes used in the rest of the code base (unfortunately)

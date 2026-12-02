@@ -7,7 +7,7 @@ import {
   generateDraftSlicesImage,
   generatePresetDraftImage,
 } from "~/skiaRendering/slicesImageGenerator.server";
-import { syncImageToR2 } from "~/utils/syncImageToR2.server";
+import { r2ImagesEnabled, syncImageToR2 } from "~/utils/syncImageToR2.server";
 import { db } from "~/drizzle/config.server";
 import { drafts } from "~/drizzle/schema.server";
 import { eq } from "drizzle-orm";
@@ -48,8 +48,8 @@ export const Route = createFileRoute("/draft/{$id}.png")({
             ? await generatePresetDraftImage(draft, draftId)
             : await generateDraftSlicesImage(draft, draftId);
 
-        // Dev mode: return image directly
-        if (devMode) {
+        // The same URL can serve the incomplete and completed image.
+        if (devMode || !r2ImagesEnabled) {
           return pngResponse(imageBuffer, "no-cache");
         }
 

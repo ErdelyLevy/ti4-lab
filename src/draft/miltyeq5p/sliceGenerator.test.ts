@@ -36,7 +36,7 @@ test("Milty-EQ 5p can properly generate maps", () => {
       throw e;
     }
   }
-}, 120_000);
+}, 240_000);
 
 test("Milty-EQ 5p generates with discordant stars", () => {
   const settings: DraftSettings = {

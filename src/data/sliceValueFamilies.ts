@@ -9,6 +9,9 @@ const FAMILIES = {
   miltyeq: ["miltyeq4p", "miltyeq5p", "miltyeq", "miltyeq7p", "miltyeq7plarge", "miltyeq8p"],
   heisen: ["heisen", "heisen8p"],
   std4p: ["std4p"],
+  milty6plarge: ["milty6plarge"],
+  miltyeq6plarge: ["miltyeq6plarge"],
+  heisen6plarge: ["heisen6plarge"],
 } satisfies Record<string, DraftType[]>;
 
 export type SliceValueFamily = keyof typeof FAMILIES;

@@ -27,12 +27,15 @@ export type DraftType =
   | "milty4p"
   | "milty5p"
   | "milty"
+  | "milty6plarge"
   | "milty7p"
   | "milty8p"
   | "miltyeq8p"
   | "heisen"
+  | "heisen6plarge"
   | "heisen8p"
   | "miltyeq"
+  | "miltyeq6plarge"
   | "miltyeq5p"
   | "miltyeq4p"
   | "miltyeq7p"
@@ -137,6 +140,20 @@ export type DraftConfig = {
    * For miltyeq: [1, 3] (shorter path)
    */
   mecatolPathSystemIndices?: number[];
+
+  /** Shared systems contributing to each seat's nucleus value, in scoring order. */
+  coreSlicePositions?: number[][];
+
+  /** Checks whether generated slices can be seated alongside the shared map. */
+  validateLayout?: (map: Map, slices: SystemIds[]) => boolean;
+
+  generateSlicesForMap?: (
+    sliceCount: number,
+    systemPool: SystemId[],
+    configuration: SliceGenerationConfig,
+    map: Map,
+    otherSlices?: SystemIds[],
+  ) => SystemIds[] | undefined;
 
   generateMap?: (
     settings: DraftSettings,

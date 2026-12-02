@@ -1,6 +1,7 @@
 import { SystemId, Map, SystemTile, HomeTile, OpenTile } from "~/types";
 import { MapSize } from "~/draft/types";
 import { mapStringOrder } from "~/data/mapStringOrder";
+import { milty6plarge } from "~/draft/large6p/config";
 import {
   STANDARD_6P_HOME_POSITIONS,
   STANDARD_5P_HOME_POSITIONS,
@@ -43,6 +44,16 @@ export const mapConfigs: Record<string, MapConfig> = {
     homeIdxInMapString: STANDARD_6P_HOME_POSITIONS,
     presetTiles: {},
     closedMapTiles: [],
+  },
+  milty6plarge: {
+    id: "milty6plarge",
+    name: "Large 6p",
+    description: "Six-player map with four rings and homes at the outer corners",
+    mapSize: 4,
+    numPlayers: milty6plarge.numPlayers,
+    homeIdxInMapString: milty6plarge.homeIdxInMapString,
+    presetTiles: milty6plarge.presetTiles,
+    closedMapTiles: milty6plarge.closedMapTiles,
   },
   milty5p: {
     id: "milty5p",
@@ -188,6 +199,17 @@ export const mapConfigs: Record<string, MapConfig> = {
 };
 
 export const defaultMapConfigId = "milty6p";
+
+export function matchesLarge6pMap(map: Map) {
+  const homes = map.filter((tile) => tile.type === "HOME");
+  return map.length === 61 &&
+    !map.some((tile) => tile.type === "CLOSED") &&
+    homes.length === milty6plarge.numPlayers &&
+    milty6plarge.homeIdxInMapString.every((idx, seat) => {
+      const tile = map[idx];
+      return tile.type === "HOME" && tile.seat === seat;
+    });
+}
 
 /**
  * Generate an empty map from a map config.

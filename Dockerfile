@@ -1,17 +1,12 @@
 # syntax = docker/dockerfile:1
-ARG NODE_VERSION=22.12.0
-FROM --platform=linux/amd64 node:${NODE_VERSION}-slim AS base
-LABEL fly_launch_runtime="Remix"
+ARG NODE_VERSION=22-bookworm
+FROM node:${NODE_VERSION}-slim AS base
 
-# Install google-chrome-stable
-RUN apt-get update && apt-get install gnupg wget -y && \
-  wget --quiet --output-document=- https://dl-ssl.google.com/linux/linux_signing_key.pub | gpg --dearmor > /etc/apt/trusted.gpg.d/google-archive.gpg && \
-  sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list' && \
-  apt-get update && \
-  apt-get install google-chrome-stable -y --no-install-recommends && \
+# Skia renders preview images using the bundled fonts and system font fallback.
+RUN apt-get update && \
+  apt-get install -y --no-install-recommends ca-certificates fontconfig fonts-dejavu-core sqlite3 && \
   rm -rf /var/lib/apt/lists/*
 
-# Remix app lives here
 WORKDIR /app
 
 # Set production environment
@@ -37,7 +32,7 @@ COPY --link . .
 RUN yarn run build
 
 # Remove development dependencies
-RUN yarn install
+RUN yarn install --frozen-lockfile --production=true --network-timeout=120000
 
 # Final stage for app image
 FROM base
@@ -50,7 +45,7 @@ RUN mkdir -p /data
 VOLUME /data
 
 # add shortcut for connecting to database CLI
-RUN echo "#!/bin/sh\nset -x\nsqlite3 \$DATABASE_URL" > /usr/local/bin/database-cli && chmod +x /usr/local/bin/database-cli
+RUN printf '%s\n' '#!/bin/sh' 'exec sqlite3 "$DATABASE_URL"' > /usr/local/bin/database-cli && chmod +x /usr/local/bin/database-cli
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 3000

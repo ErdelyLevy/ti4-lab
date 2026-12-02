@@ -26,6 +26,7 @@ import { useDraft } from "~/draftStore";
 import { useHydratedDraft } from "~/hooks/useHydratedDraft";
 import { useSyncDraft } from "~/hooks/useSyncDraft";
 import { useDraftUiSettings } from "~/draftUiSettings";
+import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { AdminPasswordModal } from "../-components/AdminPasswordModal";
 import { useAdminControls } from "../-components/useAdminControls";
 import { getDraftOrderEntries, shortSelectionLabel } from "../-components/draftOrderUtils";
@@ -59,7 +60,8 @@ export function DraftOrderSection() {
   const { enabled: audioAlertEnabled } = useAudioAlertPreference();
   const { copy } = useClipboard();
 
-  const link = `https://tidraft.com/draft/${draftUrl}`;
+  const link = `${useBaseUrl()}/draft/${draftUrl}`;
+  const linkLabel = link.replace(/^https?:\/\//, "");
   const entries = getDraftOrderEntries(pickOrder, hydratedPlayers, currentPick);
   const position = entries.findIndex((e) => e.isActive);
 
@@ -101,7 +103,7 @@ export function DraftOrderSection() {
         )}
         <span className={classes.url} title={link}>
           <IconLink size={14} />
-          <span>tidraft.com/draft/{draftUrl}</span>
+          <span>{linkLabel}</span>
         </span>
         <div className={classes.tools}>
           <div className={classes.toolgrp} role="toolbar" aria-label="Draft tools">
@@ -149,7 +151,7 @@ export function DraftOrderSection() {
           >
             <MenuItem
               icon={<IconCopy />}
-              description={`tidraft.com/draft/${draftUrl}`}
+              description={linkLabel}
               onClick={() => {
                 copy(link);
                 notify({ title: "Draft link copied", tone: "success" });

@@ -32,8 +32,14 @@ import { TexasTileDraftPhase } from "./-sections/TexasTileDraftPhase";
 import { TexasMapBuildPhase } from "./-sections/TexasMapBuildPhase";
 
 export const Route = createFileRoute("/draft/$id/")({
+  params: {
+    // Let the sibling PNG endpoint handle image requests.
+    parse: (params) => params.id.endsWith(".png") ? false : params,
+  },
   loader: ({ params }) => getDraft({ data: params.id }),
-  head: ({ loaderData }) => ({ meta: loaderData ? draftMeta(loaderData) : [] }),
+  head: ({ loaderData, match }) => ({
+    meta: loaderData ? draftMeta(loaderData, match.context.baseUrl) : [],
+  }),
   // The page seeds the live (socket-driven) store from this once per visit, so
   // never re-enter it from a cached copy.
   gcTime: 0,
@@ -195,6 +201,9 @@ function formatDraftType(type: string, playerCount: number): string {
   const typeMap: Record<string, string> = {
     milty: "Milty Draft",
     miltyeq: "Milty Equidistant Draft",
+    milty6plarge: "Milty Large",
+    miltyeq6plarge: "Milty EQ Large",
+    heisen6plarge: "Nucleus Large",
     prechoice: "Pre-Choice Draft",
     raw: "Raw Draft",
   };
@@ -208,7 +217,7 @@ function draftMeta(typed: {
   urlName: string | null;
   imageUrl: string | null;
   incompleteImageUrl: string | null;
-}) {
+}, baseUrl: string) {
   const draft = typed.data;
   const draftId = typed.urlName!;
 
@@ -224,7 +233,7 @@ function draftMeta(typed: {
     ? (typed.imageUrl ?? undefined)
     : (typed.incompleteImageUrl ?? undefined);
   const imageUrl =
-    existingImageUrl || `https://tidraft.com/draft/${draftId}.png`;
+    existingImageUrl || `${baseUrl}/draft/${draftId}.png`;
 
   return [
     { title },
@@ -232,7 +241,7 @@ function draftMeta(typed: {
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:image", content: imageUrl },
-    { property: "og:url", content: `https://tidraft.com/draft/${draftId}` },
+    { property: "og:url", content: `${baseUrl}/draft/${draftId}` },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "TI4 Lab" },
     { name: "twitter:card", content: "summary_large_image" },

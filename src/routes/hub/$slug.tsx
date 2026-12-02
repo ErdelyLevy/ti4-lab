@@ -51,7 +51,7 @@ function initials(name: string) {
 function HubPage() {
   const { hub, owner, isOwner, record, draftsPage, sliceSetsPage } = Route.useLoaderData();
   const [editOpened, { open: openEdit, close: closeEdit }] = useDisclosure(false);
-  const shareUrl = `${typeof window === "undefined" ? "https://tidraft.com" : window.location.origin}/hub/${hub.slug}`;
+  const shareUrl = `${Route.useRouteContext().baseUrl}/hub/${hub.slug}`;
 
   return (
     <div className={classes.page}>

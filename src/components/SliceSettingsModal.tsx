@@ -22,6 +22,9 @@ const DISABLED_FIELDS: Record<
 > = {
   milty: [],
   miltyeq: [],
+  milty6plarge: [],
+  miltyeq6plarge: [],
+  heisen6plarge: ["safePathToMecatol"],
   heisen: [
     // Slice Quality - nucleus has different generation
     "safePathToMecatol",
@@ -39,6 +42,9 @@ const FORMAT_NAMES: Record<SliceSettingsFormatType, string> = {
   milty: "Milty",
   miltyeq: "Milty EQ",
   heisen: "Nucleus",
+  milty6plarge: "Milty Large",
+  miltyeq6plarge: "Milty EQ Large",
+  heisen6plarge: "Nucleus Large",
 };
 
 type Props = {

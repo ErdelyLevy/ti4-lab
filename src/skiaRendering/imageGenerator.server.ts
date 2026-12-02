@@ -1,4 +1,5 @@
 import { Draft } from "~/types";
+import { getBaseUrl } from "~/env.server";
 import { hydrateMap } from "~/utils/map";
 import {
   hydratePlayers,
@@ -59,7 +60,7 @@ export async function generateDraftImageBuffer(
   drawBackground(ctx, dimensions.width, dimensions.height);
   drawMap(ctx, hydratedMap, hydratedPlayers, dimensions);
   drawBranding(ctx, dimensions.width, dimensions.height, {
-    urlText: `tidraft.com/draft/${draftId}`,
+    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
   });
 
   // Return PNG buffer

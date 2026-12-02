@@ -6,7 +6,9 @@ const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID!;
 const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY!;
 const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL!;
 
-if (process.env.R2_INTEGRATION_DISABLED !== "true") {
+export const r2ImagesEnabled = process.env.R2_INTEGRATION_DISABLED !== "true";
+
+if (r2ImagesEnabled) {
   if (
     !R2_ACCOUNT_ID ||
     !R2_ACCESS_KEY_ID ||

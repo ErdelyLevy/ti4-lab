@@ -1,0 +1,33 @@
+name: ti4-lab-large
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      TI4_LAB_DATABASE_PATH: file:///data/sqlite.db
+      DISCORD_DISABLED: ${DISCORD_DISABLED:-true}
+      R2_INTEGRATION_DISABLED: ${R2_INTEGRATION_DISABLED:-true}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-8080}:3000"
+    volumes:
+      - sqlite:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  sqlite:

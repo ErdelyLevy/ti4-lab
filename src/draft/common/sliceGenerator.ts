@@ -26,6 +26,7 @@ import {
 } from "~/mapgen/utils/mapLegality";
 import { getSystemPool } from "~/utils/system";
 import { miltySystemTiers } from "~/data/miltyTileTiers";
+import { getFactionPool } from "~/utils/factions";
 
 // Define which tiles are adjacent to home systems
 export const HOME_ADJACENT_TILES = [1, 2, 3];
@@ -71,9 +72,8 @@ export function coreRerollSlice(
     .filter((tile) => tile.type === "SYSTEM")
     .map((tile) => (tile as { systemId: SystemId }).systemId);
 
-  const systemsInOtherSlices = slices
-    .filter((_, idx) => idx !== sliceToRerollIdx)
-    .flat();
+  const otherSlices = slices.filter((_, idx) => idx !== sliceToRerollIdx);
+  const systemsInOtherSlices = otherSlices.flat();
 
   // Get all system IDs from the original systems pool that aren't in use
   const allSystems = getSystemPool(settings.tileGameSets);
@@ -81,19 +81,32 @@ export function coreRerollSlice(
     (id) => !systemsInMap.includes(id) && !systemsInOtherSlices.includes(id),
   );
 
+  const configuration = {
+    ...settings.sliceGenerationConfig,
+    numAlphas: 0,
+    numBetas: 0,
+    minLegendaries: 0,
+    minorFactionPool,
+  };
+  if (config.generateSlicesForMap) {
+    const usedFactions = new Set(
+      [...systemsInOtherSlices, ...systemsInMap].map((id) => systemData[id]?.faction),
+    );
+    const [slice] = config.generateSlicesForMap(1, availableSystems, {
+      ...configuration,
+      hasMinorFactions: !!settings.minorFactionsMode || configuration.hasMinorFactions,
+      minorFactionPool: minorFactionPool?.filter((id) => !usedFactions.has(id)),
+    }, map, otherSlices) ?? [];
+    return slice && { slice, valid: true };
+  }
+
   const maxAttempts = 1000;
   function attemptReroll(
     currentAttempt: number,
   ): { slice: SystemIds; valid: boolean } | undefined {
     if (currentAttempt > maxAttempts) return undefined;
 
-    const newSlices = config.generateSlices(1, availableSystems, {
-      ...settings.sliceGenerationConfig,
-      numAlphas: 0,
-      numBetas: 0,
-      minLegendaries: 0,
-      minorFactionPool,
-    });
+    const newSlices = config.generateSlices(1, availableSystems, configuration);
     if (!newSlices || newSlices.length === 0) return undefined;
 
     const newSlice = newSlices[0];
@@ -111,8 +124,23 @@ export function coreRerollSlice(
   return attemptReroll(0);
 }
 
-export const coreRerollMap = (settings: DraftSettings, slices: SystemIds[]) => {
+export const coreRerollMap = (
+  settings: DraftSettings,
+  slices: SystemIds[],
+  minorFactionPool?: FactionId[],
+) => {
   const config = draftConfig[settings.type];
+  if (config.validateLayout) {
+    const usedFactions = new Set(slices.flat().map((id) => systemData[id]?.faction));
+    const factionPool = (minorFactionPool ?? getFactionPool(settings.factionGameSets))
+      .filter((faction) => !usedFactions.has(faction));
+    const generated = config.generateMap?.(
+      { ...settings, presetSlices: slices },
+      getSystemPool(settings.tileGameSets),
+      factionPool,
+    );
+    return generated && { ...generated, valid: true };
+  }
   if (settings.minorFactionsMode?.mode === "random") {
     const generated = config.generateMap?.(
       { ...settings, presetSlices: slices },

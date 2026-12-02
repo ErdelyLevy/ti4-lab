@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { IconAlertTriangle, IconCheck, IconFileImport, IconMinus } from "@tabler/icons-react";
 import { importToHub, type ImportResult } from "~/server/hub.functions";
+import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { Button, Panel, Text, Textarea, notify } from "~/ui";
 import classes from "../hub.module.css";
 
@@ -14,6 +15,7 @@ const STATUS_TEXT: Record<ImportResult["status"], string> = {
 
 /** Paste old draft links (comma, space or line separated) to bring them onto the hub. */
 export function ImportPanel({ defaultOpen }: { defaultOpen: boolean }) {
+  const baseUrl = useBaseUrl();
   const router = useRouter();
   const [text, setText] = useState("");
   const [importing, setImporting] = useState(false);
@@ -47,13 +49,13 @@ export function ImportPanel({ defaultOpen }: { defaultOpen: boolean }) {
     <Panel title="Import past drafts" icon={<IconFileImport />} collapsible defaultOpen={defaultOpen} summary="Bring in games from before your hub">
       <div className={classes.import}>
         <Text size="sm" tone="muted">
-          Paste draft links separated by commas or new lines. Full links (tidraft.com/draft/brave-red-fox) and bare names (brave-red-fox) both work, and so do multidraft links and preset names.
+          Paste draft links, bare names, multidraft links, or preset names separated by commas or new lines.
         </Text>
         <Textarea
           aria-label="Draft links"
           mono
           rows={4}
-          placeholder={"https://tidraft.com/draft/brave-red-fox,\nquiet-amber-moon, https://tidraft.com/multidraft/calm-blue-sky"}
+          placeholder={`${baseUrl}/draft/brave-red-fox,\nquiet-amber-moon, ${baseUrl}/multidraft/calm-blue-sky`}
           value={text}
           onChange={(e) => setText(e.currentTarget.value)}
           onKeyDown={(e) => {

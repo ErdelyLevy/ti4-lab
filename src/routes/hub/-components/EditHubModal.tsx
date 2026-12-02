@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { viewerQueryKey } from "~/hooks/useViewer";
+import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { saveHubSettings, type HubPageData } from "~/server/hub.functions";
 import { Button, Modal, Stack, TextInput, Textarea, notify } from "~/ui";
 
 type Props = { hub: HubPageData["hub"]; opened: boolean; onClose: () => void };
 
 export function EditHubModal({ hub, opened, onClose }: Props) {
+  const baseUrl = useBaseUrl();
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -64,7 +66,7 @@ export function EditHubModal({ hub, opened, onClose }: Props) {
         />
         <TextInput
           label="Link"
-          hint={`tidraft.com/hub/${slug || "…"}. Changing it breaks links you've already shared.`}
+          hint={`${baseUrl}/hub/${slug || "…"}. Changing it breaks links you've already shared.`}
           value={slug}
           maxLength={40}
           error={error}

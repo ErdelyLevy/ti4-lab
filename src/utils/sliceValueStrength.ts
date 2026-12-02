@@ -16,6 +16,9 @@ const FAMILY_NAMES: Record<SliceValueFamily, string> = {
   miltyeq: "Milty EQ",
   heisen: "Nucleus",
   std4p: "4P Small",
+  milty6plarge: "Milty Large",
+  miltyeq6plarge: "Milty EQ Large",
+  heisen6plarge: "Nucleus Large",
 };
 
 export type SliceValueStrength = {

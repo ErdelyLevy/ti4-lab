@@ -13,10 +13,12 @@ import type { Socket } from "socket.io-client";
 import io from "socket.io-client";
 import { SocketProvider } from "~/socketContext";
 import { ThemeProvider, Toaster, TooltipProvider, themeScript } from "~/ui";
+import { getPublicBaseUrl } from "~/server/publicEnv.functions";
 
 type ColorScheme = "dark" | "light";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async () => ({ baseUrl: await getPublicBaseUrl() }),
   // Screenshot jobs pin the theme with ?FORCED_COLOR_SCHEME=light|dark.
   validateSearch: (search): { FORCED_COLOR_SCHEME?: ColorScheme } => ({
     FORCED_COLOR_SCHEME:

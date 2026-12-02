@@ -270,8 +270,7 @@ export const useDraftSetup = create<DraftSetupStore>()(
 
             state.format.allowEmptyTiles = false;
             state.format.allowHomePlanetSearch = false;
-            state.format.draftSpeaker =
-              newMapType === "heisen" || newMapType === "heisen8p";
+            state.format.draftSpeaker = newMapType.startsWith("heisen");
           }
 
           if (
@@ -366,8 +365,7 @@ export const useDraftSetup = create<DraftSetupStore>()(
             // Side effects when map type changes
             state.format.allowEmptyTiles = false;
             state.format.allowHomePlanetSearch = false;
-            state.format.draftSpeaker =
-              mapType === "heisen" || mapType === "heisen8p";
+            state.format.draftSpeaker = mapType.startsWith("heisen");
           });
         },
       },

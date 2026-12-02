@@ -19,6 +19,7 @@ import {
 import { Tile } from "~/types";
 import { systemData } from "~/data/systemData";
 import { useCoreSliceValues } from "~/hooks/useCoreSliceValues";
+import { LARGE_NUCLEUS_PATH } from "~/draft/large6p/generate";
 
 export function MapSection() {
   const config = useDraftConfig();
@@ -36,8 +37,9 @@ export function MapSection() {
   } = useDraft((state) => state.actions);
   const stats = useFullMapStats();
 
-  const isHeisenDraft = draftType === "heisen" || draftType === "heisen8p";
-  const coreSliceData = useCoreSliceValues(map, sliceValueModifiers);
+  const isHeisenDraft = draftType.startsWith("heisen");
+  const coreSliceData = useCoreSliceValues(map, sliceValueModifiers,
+    config.coreSlicePositions, config.coreSlicePositions ? LARGE_NUCLEUS_PATH : undefined);
 
   const { ref, width } = useDimensions<HTMLDivElement>();
   const { height: windowHeight } = useWindowDimensions();

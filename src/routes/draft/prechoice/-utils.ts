@@ -7,6 +7,8 @@ import type { FactionId, GameSet, SystemId } from "~/types";
 import { draftConfig } from "~/draft";
 import { getSystemPool } from "~/utils/system";
 import { systemData } from "~/data/systemData";
+import { isLarge6p } from "~/draft/large6p/config";
+import { LARGE_6P_MIN_RED, large6pRedRange } from "~/draft/large6p/generate";
 
 type SliceValueRange = {
   minSliceValue: number | undefined;
@@ -43,6 +45,7 @@ const calculateSliceValueRange = (
 export function getSettingsFormatType(
   mapType: ChoosableDraftType,
 ): SliceSettingsFormatType | null {
+  if (isLarge6p(mapType)) return mapType;
   if (mapType.startsWith("miltyeq")) return "miltyeq";
   if (mapType.startsWith("milty")) return "milty";
   if (mapType.startsWith("heisen")) return "heisen";
@@ -165,5 +168,21 @@ export function getMaxAvailableSlices(
   hasMinorFactions: boolean,
 ) {
   const systemPool = getSystemPool(tileGameSets);
+  if (isLarge6p(mapType)) {
+    const { numSystemsInSlice, modifiableMapTiles } = draftConfig[mapType];
+    const { total, red, blue } = countTileColors(systemPool);
+    const range = large6pRedRange(mapType, hasMinorFactions);
+    const shared = hasMinorFactions ? 0 : modifiableMapTiles.length;
+    for (let count = Math.floor((total - shared) / numSystemsInSlice); count > 0; count--) {
+      const sliceReds = Math.max(
+        range.min * count,
+        numSystemsInSlice * count - blue,
+        hasMinorFactions ? 0 : LARGE_6P_MIN_RED - shared + range.min * Math.max(0, count - 6),
+      );
+      if (sliceReds <= Math.min(range.max * count, red) &&
+        (hasMinorFactions || red >= LARGE_6P_MIN_RED)) return count;
+    }
+    return 0;
+  }
   return getSliceCandidateUpperBound(mapType, systemPool, hasMinorFactions);
 }

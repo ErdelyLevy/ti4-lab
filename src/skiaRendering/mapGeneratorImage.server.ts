@@ -10,6 +10,7 @@ import {
   createCanvas,
 } from "./canvasUtils.server";
 import { Map } from "~/types";
+import { getBaseUrl } from "~/env.server";
 
 /**
  * Generate a map image buffer from a decoded map
@@ -29,7 +30,7 @@ export async function generateMapGeneratorImageBuffer(
   drawBackground(ctx, dimensions.width, dimensions.height);
   drawMap(ctx, map, [], dimensions);
   drawBranding(ctx, dimensions.width, dimensions.height, {
-    urlText: "tidraft.com/map-generator",
+    urlText: `${new URL(getBaseUrl()).host}/map-generator`,
   });
 
   // Return PNG buffer

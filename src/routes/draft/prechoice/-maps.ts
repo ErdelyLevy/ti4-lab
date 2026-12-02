@@ -52,6 +52,24 @@ const NUCLEUS_DESCRIPTION: DraftFormatDescriptionData = {
   ],
 };
 
+function largeMap(
+  type: "milty6plarge" | "miltyeq6plarge" | "heisen6plarge",
+  title: string,
+  description: string,
+  features: DraftFormatDescriptionData["features"],
+): PrechoiceMap {
+  return {
+    title,
+    description,
+    descriptionData: { tagline: "Four rings", description, features },
+    map: hydrateDemoMap(draftConfig[type]),
+    titles: type === "heisen6plarge"
+      ? ["P1", "P2", "P3", "P4", "P5", "P6"]
+      : ["Speaker", "2nd", "3rd", "4th", "5th", "6th"],
+    playerCount: 6,
+  };
+}
+
 export const MAPS: Record<ChoosableDraftType, PrechoiceMap> = {
   milty: {
     title: "Milty",
@@ -190,6 +208,18 @@ export const MAPS: Record<ChoosableDraftType, PrechoiceMap> = {
     titles: ["P1", "P2", "P3", "P4", "P5", "P6"],
     playerCount: 6,
   },
+  milty6plarge: largeMap("milty6plarge", "Milty Large",
+    "Draft all 54 systems in nine-system slices with three red and six blue systems each.",
+    [{ icon: "slices", label: "9 systems per slice" }],
+  ),
+  miltyeq6plarge: largeMap("miltyeq6plarge", "Milty EQ Large",
+    "Draft eight-system slices around six shared equidistants in the second ring.",
+    [{ icon: "slices", label: "8 systems per slice" }, { icon: "equidistant", label: "6 shared systems" }],
+  ),
+  heisen6plarge: largeMap("heisen6plarge", "Nucleus Large",
+    "Draft the outer two rings in six-system slices around an 18-system nucleus. Speaker order and seat selection are separate.",
+    [{ icon: "slices", label: "6 systems per slice" }, { icon: "nucleus", label: "18 shared systems" }],
+  ),
   miltyeq8p: {
     title: "Milty EQ (8P)",
     description:
@@ -203,6 +233,7 @@ export const MAPS: Record<ChoosableDraftType, PrechoiceMap> = {
 
 export const isMiltyVariant = (mapType: ChoosableDraftType) =>
   mapType === "milty" ||
+  mapType === "milty6plarge" ||
   mapType === "milty4p" ||
   mapType === "milty5p" ||
   mapType === "milty7p" ||
@@ -210,6 +241,7 @@ export const isMiltyVariant = (mapType: ChoosableDraftType) =>
 
 export const isMiltyEqVariant = (mapType: ChoosableDraftType) =>
   mapType === "miltyeq" ||
+  mapType === "miltyeq6plarge" ||
   mapType === "miltyeq4p" ||
   mapType === "miltyeq5p" ||
   mapType === "miltyeq7p" ||

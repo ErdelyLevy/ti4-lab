@@ -1,6 +1,7 @@
 import { useDraft } from "~/draftStore";
 import { useDraftConfig } from "./useDraftConfig";
 import { hydrateMap } from "~/utils/map";
+import { slicesToSystemIds } from "~/utils/slice";
 import { PlayerSelection } from "~/types";
 import { useMemo } from "react";
 
@@ -51,6 +52,19 @@ export function useDraftValidationErrors() {
       hydratedMap.some((tile) => tile.type === "OPEN")
     ) {
       errors.push("Map has empty tiles");
+    }
+
+    if (config.validateLayout && slices.every((slice) =>
+      slice.tiles.every((tile) => tile.type !== "OPEN"),
+    )) {
+      const sliceIds = slicesToSystemIds(slices);
+      const ids = [...sliceIds.flat(), ...presetMap.flatMap((tile) =>
+        tile.type === "SYSTEM" ? [tile.systemId] : [],
+      )];
+      if (new Set(ids).size < ids.length) errors.push("System tiles must be unique");
+      if (!config.validateLayout(presetMap, sliceIds)) {
+        errors.push("Some seat and slice picks would place anomalies next to each other");
+      }
     }
 
     return errors;

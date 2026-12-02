@@ -103,6 +103,8 @@ export function buildSliceValueConfig(
  * In other draft types (miltyeq, heisen), equidistants are handled differently.
  */
 function getEquidistantIndices(draftType: string): number[] {
+  if (draftType === "milty6plarge") return [5, 8];
+  if (draftType === "miltyeq6plarge" || draftType === "heisen6plarge") return [5];
   if (
     draftType === "milty" ||
     draftType === "milty5p" ||

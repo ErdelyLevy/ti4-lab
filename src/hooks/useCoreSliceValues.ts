@@ -23,9 +23,11 @@ export type CoreSliceData = {
 export function useCoreSliceValues(
   map: Map,
   sliceValueModifiers?: Partial<SliceValueModifiers>,
+  coreSlicePositions = CORE_SLICES,
+  pathIndices = CORE_SLICE_VALUE_CONFIG.mecatolPathIndices,
 ): CoreSliceData[] {
   return useMemo(() => {
-    return CORE_SLICES.map((positions) => {
+    return coreSlicePositions.map((positions) => {
       const { systems, config } = compactSliceSlots(
         positions.map((pos) => {
           const tile = map[pos];
@@ -33,11 +35,11 @@ export function useCoreSliceValues(
             ? systemData[tile.systemId]
             : undefined;
         }),
-        { ...sliceValueModifiers, ...CORE_SLICE_VALUE_CONFIG },
+        { ...sliceValueModifiers, ...CORE_SLICE_VALUE_CONFIG, mecatolPathIndices: pathIndices },
       );
       const breakdown = calculateBreakdown(systems, config);
 
       return { value: breakdown.total, systems, breakdown };
     });
-  }, [map, sliceValueModifiers]);
+  }, [map, sliceValueModifiers, coreSlicePositions, pathIndices]);
 }

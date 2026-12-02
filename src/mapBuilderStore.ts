@@ -6,6 +6,7 @@ import {
   mapConfigs,
   defaultMapConfigId,
   generateMapFromConfig,
+  matchesLarge6pMap,
 } from "~/mapgen/mapConfigs";
 import {
   generateHexRings,
@@ -564,8 +565,7 @@ export const useMapBuilder = create<MapBuilderStore>((set) => {
               ringCount,
               gameSets,
               systemPool: newSystemPool,
-              // Reset to default mapConfigId since we're loading a custom map
-              mapConfigId: defaultMapConfigId,
+              mapConfigId: matchesLarge6pMap(map) ? "milty6plarge" : defaultMapConfigId,
             },
           };
         });

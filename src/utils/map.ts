@@ -217,7 +217,9 @@ export const techSpecialtiesForSystems = (systems: System[]) =>
     return acc;
   }, [] as TechSpecialty[]);
 
-export function generateEmptyMap(config: DraftConfig): Map {
+export function generateEmptyMap(
+  config: Pick<DraftConfig, "mapSize" | "homeIdxInMapString" | "closedMapTiles" | "presetTiles">,
+): Map {
   const length = config.mapSize === 4 ? 61 : 37;
 
   const map: Map = Array.from({ length }, (_, idx) => {

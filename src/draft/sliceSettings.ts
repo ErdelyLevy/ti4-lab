@@ -1,7 +1,8 @@
 // Slice generation settings: types and per-format defaults. Pure data, no UI, so the server-side generators can import it.
 import { DEFAULT_SLICE_VALUE_MODIFIERS } from "~/stats";
+import type { Large6pType } from "./large6p/config";
 
-export type SliceSettingsFormatType = "milty" | "miltyeq" | "heisen";
+export type SliceSettingsFormatType = "milty" | "miltyeq" | "heisen" | Large6pType;
 
 export interface SliceGenerationSettings {
   minSliceValue?: number;
@@ -74,6 +75,47 @@ export const DEFAULT_SLICE_SETTINGS: Record<
     minBetaWormholes: 0,
     minLegendaries: 0,
     maxLegendaries: undefined,
+    ...DEFAULT_SLICE_VALUE_MODIFIERS,
+  },
+  milty6plarge: {
+    minOptimalInfluence: 6,
+    minOptimalResources: 4,
+    minSliceValue: 15,
+    maxSliceValue: 24,
+    safePathToMecatol: 0,
+    centerTileNotEmpty: 0,
+    highQualityAdjacent: 0,
+    minAlphaWormholes: 2,
+    minBetaWormholes: 2,
+    minLegendaries: 1,
+    maxLegendaries: 3,
+    ...DEFAULT_SLICE_VALUE_MODIFIERS,
+  },
+  miltyeq6plarge: {
+    minOptimalInfluence: 5,
+    minOptimalResources: 4,
+    minSliceValue: 12,
+    maxSliceValue: 22,
+    safePathToMecatol: 0,
+    centerTileNotEmpty: 0,
+    highQualityAdjacent: 0,
+    minAlphaWormholes: 2,
+    minBetaWormholes: 2,
+    minLegendaries: 1,
+    maxLegendaries: 3,
+    ...DEFAULT_SLICE_VALUE_MODIFIERS,
+  },
+  heisen6plarge: {
+    minOptimalInfluence: 0,
+    minOptimalResources: 0,
+    minSliceValue: 8,
+    maxSliceValue: 18,
+    safePathToMecatol: 0,
+    centerTileNotEmpty: 0,
+    highQualityAdjacent: 0,
+    minAlphaWormholes: 0,
+    minBetaWormholes: 0,
+    minLegendaries: 0,
     ...DEFAULT_SLICE_VALUE_MODIFIERS,
   },
 };

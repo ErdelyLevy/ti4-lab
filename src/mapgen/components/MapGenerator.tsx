@@ -78,7 +78,8 @@ import { SliceScoringInfoModal } from "./SliceScoringInfoModal";
 import { MapStatsOverlay } from "./MapStatsOverlay";
 import { systemData } from "~/data/systemData";
 import { ShareMapModal } from "./ShareMapModal";
-import { mapConfigs } from "~/mapgen/mapConfigs";
+import { mapConfigs, matchesLarge6pMap } from "~/mapgen/mapConfigs";
+import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { DraftTypeSelectionModal } from "./DraftTypeSelectionModal";
 import { MapStringImportExportModal } from "./MapStringImportExportModal";
 import { DraftType } from "~/draft/types";
@@ -163,7 +164,9 @@ function MapGeneratorContent() {
     useDisclosure(false);
   const [publishOpened, { open: openPublish, close: closePublish }] =
     useDisclosure(false);
-  const compatibleDraftTypes = mapConfigToCompatibleDraftTypes[mapConfigId];
+  const compatibleDraftTypes = mapConfigId === "milty6plarge" && !matchesLarge6pMap(map)
+    ? undefined
+    : mapConfigToCompatibleDraftTypes[mapConfigId];
   const [publishName, setPublishName] = useState("");
   const [publishDescription, setPublishDescription] = useState("");
   const [publishAuthor, setPublishAuthor] = useState("");
@@ -183,8 +186,9 @@ function MapGeneratorContent() {
     (tile) => tile.type === "SYSTEM" && tile.idx !== 0,
   );
 
-  const shareUrl = mapGeneratorHref(mapString, "https://tidraft.com");
-  const imageUrl = `https://tidraft.com/map-generator.png?map=${encodeURIComponent(mapString)}`;
+  const baseUrl = useBaseUrl();
+  const shareUrl = mapGeneratorHref(mapString, baseUrl);
+  const imageUrl = `${baseUrl}/map-generator.png?map=${encodeURIComponent(mapString)}`;
 
   const openHexCount = map.filter((tile) => tile.type === "OPEN").length;
   const isMapComplete = openHexCount === 0;
@@ -346,6 +350,7 @@ function MapGeneratorContent() {
   };
 
   const navigateToDraft = (selectedDraftType: DraftType) => {
+    if (!compatibleDraftTypes) return;
     const config = draftConfig[selectedDraftType];
     const mapConfig = mapConfigs[mapConfigId];
     const { slices, sliceTileIndices } = extractSlicesFromMap(
@@ -353,6 +358,14 @@ function MapGeneratorContent() {
       mapConfig,
       config,
     );
+    if (slices.some((slice) => slice.length !== config.numSystemsInSlice)) {
+      notify({
+        title: "Incomplete slices",
+        message: "Fill every slice position before creating a draft.",
+        tone: "warning",
+      });
+      return;
+    }
     const presetMap = buildPresetMap(map, sliceTileIndices);
 
     const seededData: SeededMapData = {

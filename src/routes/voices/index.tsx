@@ -694,7 +694,7 @@ function VoicesMaster() {
     lineCount: getRemainingLineCount(faction, type, voiceLineMemory),
   });
 
-  const sessionUrl = `https://tidraft.com/voices/${sessionId}`;
+  const sessionUrl = `${Route.useRouteContext().baseUrl}/voices/${sessionId}`;
 
   return (
     <div className={styles.page}>
@@ -764,7 +764,7 @@ function VoicesMaster() {
                 </Text>
                 <span className={styles.sessionCode}>{sessionId}</span>
                 <Text size="sm" tone="muted" truncate>
-                  tidraft.com/voices/{sessionId}
+                  {sessionUrl.replace(/^https?:\/\//, "")}
                 </Text>
               </div>
               <Button

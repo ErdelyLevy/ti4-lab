@@ -8,6 +8,7 @@ import { useDraftConfig } from "~/hooks/useDraftConfig";
 import { useDraft } from "~/draftStore";
 import { useDraftUiSettings } from "~/draftUiSettings";
 import { useCoreSliceValues } from "~/hooks/useCoreSliceValues";
+import { LARGE_NUCLEUS_PATH } from "~/draft/large6p/generate";
 import { ReactNode } from "react";
 import { ButtonAnchor, Panel, Tag } from "~/ui";
 import { IconShare } from "@tabler/icons-react";
@@ -20,6 +21,9 @@ type Props = {
 };
 
 const draftTypeLabel = (type: string) => {
+  if (type === "milty6plarge") return "Milty Large";
+  if (type === "miltyeq6plarge") return "Milty EQ Large";
+  if (type === "heisen6plarge") return "Nucleus Large";
   if (type.startsWith("miltyeq")) return "Milty EQ";
   if (type.startsWith("milty")) return "Milty";
   if (type.startsWith("heisen")) return "Nucleus";
@@ -55,8 +59,9 @@ export function MapSection({ titleChildren }: Props) {
   const { selectSeat } = useDraft((state) => state.draftActions);
   const { select, pending } = usePendingPick();
 
-  const isHeisenDraft = draftType === "heisen" || draftType === "heisen8p";
-  const coreSliceData = useCoreSliceValues(hydratedMap, sliceValueModifiers);
+  const isHeisenDraft = draftType.startsWith("heisen");
+  const coreSliceData = useCoreSliceValues(hydratedMap, sliceValueModifiers,
+    config.coreSlicePositions, config.coreSlicePositions ? LARGE_NUCLEUS_PATH : undefined);
 
   const canSelect = currentlyPicking && activePlayer?.seatIdx === undefined;
   const canEditMap = adminMode;

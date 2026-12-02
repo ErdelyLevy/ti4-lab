@@ -1,5 +1,7 @@
-import { Draft, Slice, TechSpecialty, Tile, Wormhole } from "~/types";
-import { calcHexHeight } from "~/utils/positioning";
+import { Draft, DraftType, Slice, TechSpecialty, Tile, Wormhole } from "~/types";
+import { calcHexHeight, calculateMaxHexWidthRadius } from "~/utils/positioning";
+import { getBaseUrl } from "~/env.server";
+import { isLarge6p } from "~/draft/large6p/config";
 import { hydratePresetMap, optimalStatsForSystems } from "~/utils/map";
 import {
   hydratePlayers,
@@ -65,7 +67,7 @@ export async function generateDraftSlicesImage(
 
   // Draw branding
   drawBranding(ctx, canvasWidth, canvasHeight, {
-    urlText: `tidraft.com/draft/${draftId}`,
+    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
     urlPosition: "inline",
     logoX: 20,
     logoY: 20,
@@ -169,7 +171,7 @@ export async function generatePresetDraftImage(
   });
 
   drawBranding(ctx, canvasWidth, canvasHeight, {
-    urlText: `tidraft.com/draft/${draftId}`,
+    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
     urlPosition: "inline",
     logoX: 20,
     logoY: 20,
@@ -235,7 +237,6 @@ function drawSectionLabel(
   ctx.stroke();
   ctx.restore();
 }
-
 function drawFactionList(
   ctx: CanvasRenderingContext2D,
   draft: Draft,
@@ -296,7 +297,7 @@ function drawSlice(
   y: number,
   width: number,
   headerHeight: number,
-  draftType: string,
+  draftType: DraftType,
   sliceValueConfig: Partial<SliceValueConfig>,
 ): void {
   // Draw slice background box with subtle sci-fi gradient
@@ -352,18 +353,23 @@ function drawSliceMap(
   x: number,
   y: number,
   width: number,
-  draftType: string,
+  draftType: DraftType,
 ): void {
   const gap = 6;
-  const radius = 120; // Fixed radius matching completed draft
+  const config = draftConfig[draftType];
+  const radius = isLarge6p(draftType)
+    ? calculateMaxHexWidthRadius(config.sliceConcentricCircles, width, gap)
+    : 120;
   const hexHeight = calcHexHeight(radius);
 
   // Calculate slice height based on draft type (different configs have different slice heights)
-  const sliceHeight = getSliceHeightForDraftType(draftType);
-  const height = hexHeight * sliceHeight + gap;
+  const sliceHeight = isLarge6p(draftType) ? config.sliceHeight : 3;
+  const height = hexHeight * sliceHeight +
+    (isLarge6p(draftType) ? gap * sliceHeight + 10 : gap);
 
   const hOffset = y + height - hexHeight - 10;
-  const wOffset = x + width * 0.5 - radius;
+  const wOffset = x + width * 0.5 - radius +
+    (isLarge6p(draftType) ? radius * (config.wOffsetMultiplier ?? 0) : 0);
 
   tiles
     .filter((t) => !!t.position)
@@ -371,7 +377,6 @@ function drawSliceMap(
       drawHexTile(ctx, tile, [], radius, gap, hOffset, wOffset);
     });
 }
-
 function drawSliceFeatures(
   ctx: CanvasRenderingContext2D,
   slice: Slice,
@@ -481,11 +486,4 @@ function drawSimpleWormholeIcon(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(wormhole.slice(0, 1), centerX, centerY);
-}
-
-function getSliceHeightForDraftType(draftType: string): number {
-  // Map draft types to their slice heights (from draftConfig)
-  if (draftType.startsWith("milty")) return 3;
-  if (draftType === "prechoice") return 3;
-  return 3; // default
 }

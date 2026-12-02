@@ -1,13 +1,14 @@
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import Database from "better-sqlite3";
+import { fileURLToPath } from "node:url";
 
 if (!process.env.TI4_LAB_DATABASE_PATH) {
   throw new Error("Missing environment variable: TI4_LAB_DATABASE_PATH");
 }
 
 export const db = drizzle(
-  new Database(new URL(process.env.TI4_LAB_DATABASE_PATH).pathname),
+  new Database(fileURLToPath(process.env.TI4_LAB_DATABASE_PATH)),
 );
 // Automatically run migrations on startup
 void migrate(db, {
