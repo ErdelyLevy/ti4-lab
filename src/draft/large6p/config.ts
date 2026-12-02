@@ -35,18 +35,18 @@ const fivePlayerLayout = [1, 2, 3, 4, 5];
 // Replaces the northern Milty slice and its home. The seven links across the
 // hyperlanes reproduce the ordinary boundary between two Milty Large slices.
 // Each physical tile number occurs once across the PoK and TE sets.
-// The TE tiles have their printed orientation for map strings with numeric IDs.
+// Tile 121 uses its printed orientation for map strings with numeric IDs.
 const fivePlayerHyperlanes = {
-  1: { systemId: "123" },
-  7: { systemId: "124" },
-  8: { systemId: "83A", rotation: 240 },
-  19: { systemId: "86B", rotation: 240 },
-  20: { systemId: "87B", rotation: 120 },
-  36: { systemId: "84A", rotation: 300 },
+  1: { systemId: "88B", rotation: 120 },
+  7: { systemId: "87B", rotation: 120 },
+  8: { systemId: "86B", rotation: 60 },
+  19: { systemId: "89B", rotation: 240 },
+  20: { systemId: "121" },
+  36: { systemId: "90B", rotation: 240 },
   37: { systemId: "85A", rotation: 180 },
   38: { systemId: "91B", rotation: 120 },
-  59: { systemId: "89B", rotation: 240 },
-  60: { systemId: "90B", rotation: 240 },
+  59: { systemId: "83A" },
+  60: { systemId: "84A", rotation: 120 },
 } satisfies DraftConfig["presetTiles"];
 
 function getCoreSlicePositions(rotations: number[]) {

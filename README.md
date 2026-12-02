@@ -24,7 +24,7 @@ The fork adds three options to **Draft style** for six players. Each map has 61 
 
 The same three styles are available with five players. Ten fixed hyperlane tiles replace the sixth home and its slice. The remaining 45 systems are divided into five nine-system slices in Milty Large, five seven-system slices and ten shared systems in Milty EQ Large, or five six-system slices and a 15-system nucleus in Nucleus Large. The hyperlanes preserve the usual four-step distance between neighboring homes. Texas Style places all 45 systems.
 
-To build the map with physical tiles, use eight hyperlane tiles from Prophecy of Kings and tiles 123A and 124A from Thunder’s Edge. The map generator lists the template as **Large 5p**.
+To build the map with physical tiles, use the nine hyperlane tiles from Prophecy of Kings and tile 121A from Thunder’s Edge. The map generator lists the template as **Large 5p**.
 
 ### Self-hosting
 
