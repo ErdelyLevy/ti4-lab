@@ -8,8 +8,8 @@ import type { FactionId, GameSet, SystemId } from "~/types";
 import { draftConfig } from "~/draft";
 import { getSystemPool } from "~/utils/system";
 import { systemData } from "~/data/systemData";
-import { isLarge6p } from "~/draft/large6p/config";
-import { LARGE_6P_MIN_RED, large6pRedRange } from "~/draft/large6p/generate";
+import { isLargeDraft } from "~/draft/large6p/config";
+import { largeDraftMinRed, largeDraftRedRange } from "~/draft/large6p/generate";
 import { isLegendary } from "~/draft/helpers/sliceGeneration";
 
 type SliceValueRange = {
@@ -47,7 +47,7 @@ const calculateSliceValueRange = (
 export function getSettingsFormatType(
   mapType: ChoosableDraftType,
 ): SliceSettingsFormatType | null {
-  if (isLarge6p(mapType)) return mapType;
+  if (isLargeDraft(mapType)) return mapType;
   if (mapType.startsWith("miltyeq")) return "miltyeq";
   if (mapType.startsWith("milty")) return "milty";
   if (mapType.startsWith("heisen")) return "heisen";
@@ -64,7 +64,7 @@ export const buildSliceGenerationConfig = (
 
   const settings = sliceSettings[formatType];
   const config = draftConfig[formatType];
-  const isLarge = isLarge6p(mapType);
+  const isLarge = isLargeDraft(mapType);
   const { minSliceValue, maxSliceValue } = calculateSliceValueRange(
     settings,
     hasMinorFactions && !isLarge,
@@ -172,11 +172,11 @@ export function getMaxAvailableSlices(
   hasMinorFactions: boolean,
 ) {
   const systemPool = getSystemPool(tileGameSets);
-  if (isLarge6p(mapType)) {
+  if (isLargeDraft(mapType)) {
     const { numPlayers, numSystemsInSlice, modifiableMapTiles, minorFactionsEqPositions } =
       draftConfig[mapType];
     const { total, red, blue } = countTileColors(systemPool);
-    const range = large6pRedRange(mapType, hasMinorFactions);
+    const range = largeDraftRedRange(mapType, hasMinorFactions);
     const shared = modifiableMapTiles.length -
       (hasMinorFactions ? minorFactionsEqPositions?.length ?? 0 : 0);
     const legends = countTileColors(
@@ -187,8 +187,8 @@ export function getMaxAvailableSlices(
       DEFAULT_SLICE_SETTINGS[mapType].maxLegendaries ?? Infinity,
     );
     const usable = total - legends.total + legendBudget;
-    // Extra draft candidates still use tiles. The six seats must be able to
-    // reach the red target even if players pick the six least red slices.
+    // Extra draft candidates still use tiles. All seats must be able to
+    // reach the red target even if players pick the slices with the fewest red tiles.
     for (
       let count = Math.floor((usable - shared) / numSystemsInSlice);
       count >= numPlayers;
@@ -204,7 +204,7 @@ export function getMaxAvailableSlices(
           range.min * numPlayers + Math.max(0, extraRed - (count - numPlayers));
         const minSharedReds = hasMinorFactions
           ? 0
-          : Math.max(0, LARGE_6P_MIN_RED - fewestSeatedReds);
+          : Math.max(0, largeDraftMinRed(numPlayers) - fewestSeatedReds);
         for (
           let sharedReds = minSharedReds;
           sharedReds <= shared;

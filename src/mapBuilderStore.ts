@@ -6,6 +6,7 @@ import {
   mapConfigs,
   defaultMapConfigId,
   generateMapFromConfig,
+  matchesLarge5pMap,
   matchesLarge6pMap,
 } from "~/mapgen/mapConfigs";
 import {
@@ -565,7 +566,11 @@ export const useMapBuilder = create<MapBuilderStore>((set) => {
               ringCount,
               gameSets,
               systemPool: newSystemPool,
-              mapConfigId: matchesLarge6pMap(map) ? "milty6plarge" : defaultMapConfigId,
+              mapConfigId: matchesLarge5pMap(map)
+                ? "milty5plarge"
+                : matchesLarge6pMap(map)
+                  ? "milty6plarge"
+                  : defaultMapConfigId,
             },
           };
         });

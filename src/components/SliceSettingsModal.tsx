@@ -1,5 +1,5 @@
 import { appPath } from "~/utils/appPath";
-import { isLarge6p } from "~/draft/large6p/config";
+import { isLargeDraft } from "~/draft/large6p/config";
 import { useState, type ReactNode } from "react";
 import { IconArrowBackUp } from "@tabler/icons-react";
 import {
@@ -24,6 +24,9 @@ const DISABLED_FIELDS: Record<
 > = {
   milty: [],
   miltyeq: [],
+  milty5plarge: [],
+  miltyeq5plarge: [],
+  heisen5plarge: ["safePathToMecatol"],
   milty6plarge: [],
   miltyeq6plarge: [],
   heisen6plarge: ["safePathToMecatol"],
@@ -44,6 +47,9 @@ const FORMAT_NAMES: Record<SliceSettingsFormatType, string> = {
   milty: "Milty",
   miltyeq: "Milty EQ",
   heisen: "Nucleus",
+  milty5plarge: "Milty Large",
+  miltyeq5plarge: "Milty EQ Large",
+  heisen5plarge: "Nucleus Large",
   milty6plarge: "Milty Large",
   miltyeq6plarge: "Milty EQ Large",
   heisen6plarge: "Nucleus Large",
@@ -290,7 +296,7 @@ export function SliceSettingsModal({
 
   const name = FORMAT_NAMES[formatType];
   const s = localSettings;
-  const isLarge = isLarge6p(formatType);
+  const isLarge = isLargeDraft(formatType);
   const invalidRange = s.minSliceValue !== undefined &&
     s.maxSliceValue !== undefined && s.minSliceValue > s.maxSliceValue;
   const exampleTech = 2 * s.techValue;

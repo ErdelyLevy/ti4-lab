@@ -37,7 +37,7 @@ import { ContentPacksSection } from "./-components/ContentPacksSection";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
 import { useDraftSettingsBuilder, useDraftNavigation } from "./-hooks";
 import { buildInitialTexasDraft } from "~/draft/buildInitialDraft";
-import { isLarge6p } from "~/draft/large6p/config";
+import { isLargeDraft } from "~/draft/large6p/config";
 import { getTexasSlotCounts } from "~/draft/texas/texasCompatibility";
 import { getSystemPool } from "~/utils/system";
 import { DiscordIntegrationModal } from "./-components/DiscordIntegrationModal";
@@ -192,7 +192,7 @@ function DraftPrechoice() {
     map.selectedMapType,
   ]);
   const maxSlices = Math.max(playerCount, availableSlices);
-  const largePoolTooSmall = !mapSlicesString && isLarge6p(map.selectedMapType) &&
+  const largePoolTooSmall = !mapSlicesString && isLargeDraft(map.selectedMapType) &&
     availableSlices < playerCount;
 
   const { buildDraftSettings } = useDraftSettingsBuilder(sliceSettings);

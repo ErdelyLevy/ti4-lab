@@ -12,7 +12,7 @@ import {
 } from "~/utils/texasMapBuild";
 import { buildInitialTexasDraft } from "../buildInitialDraft";
 import { draftConfig } from "../draftConfig";
-import { LARGE_6P_TYPES } from "../large6p/config";
+import { LARGE_5P_TYPES, LARGE_6P_TYPES } from "../large6p/config";
 import {
   applyTexasFactionCommit,
   applyTexasTileCommit,
@@ -29,13 +29,18 @@ const players = Array.from({ length: 6 }, (_, id) => ({
   id,
   name: `Player ${id + 1}`,
 }));
+const largeTypes = [...LARGE_5P_TYPES, ...LARGE_6P_TYPES];
 
-test("the setup screen accepts Texas style for all three Large maps", () => {
+test("the setup screen accepts Texas style for all Large maps", () => {
   const original = useDraftSetup.getState();
   try {
-    for (const type of LARGE_6P_TYPES) {
+    for (const type of largeTypes) {
+      useDraftSetup.getState().player.setPlayers(
+        players.slice(0, draftConfig[type].numPlayers),
+      );
       useDraftSetup.getState().map.setSelectedMapType(type);
       useDraftSetup.getState().setDraftMode("texasStyle");
+      expect(useDraftSetup.getState().map.selectedMapType).toBe(type);
       expect(useDraftSetup.getState().draftMode).toBe("texasStyle");
     }
   } finally {
@@ -49,8 +54,8 @@ function settings(type: DraftType): DraftSettings {
     draftGameMode: "texasStyle",
     factionGameSets: ["base", "pok"],
     tileGameSets: ["base", "pok"],
-    numFactions: 6,
-    numSlices: 6,
+    numFactions: draftConfig[type].numPlayers,
+    numSlices: draftConfig[type].numPlayers,
     draftSpeaker: false,
     draftPlayerColors: false,
     randomizeMap: false,
@@ -60,22 +65,24 @@ function settings(type: DraftType): DraftSettings {
   };
 }
 
-test.each(LARGE_6P_TYPES)(
+test.each(largeTypes)(
   "%s completes Texas hands, passes and all four rings",
   (type) => {
     const config = settings(type);
+    const playersInDraft = players.slice(0, draftConfig[type].numPlayers);
+    const totalTiles = playersInDraft.length * 9;
     expect(
       getTexasSlotCounts(type, getSystemPool(config.tileGameSets)),
     ).toMatchObject({
-      openSlots: 54,
-      dealtTiles: 54,
+      openSlots: totalTiles,
+      dealtTiles: totalTiles,
       supported: true,
       enoughTiles: true,
     });
-    const initial = buildInitialTexasDraft(config, players);
+    const initial = buildInitialTexasDraft(config, playersInDraft);
     expect(initial).toBeDefined();
     const draft: Draft = withDraftOrder(initial!);
-    for (const { id } of players) {
+    for (const { id } of playersInDraft) {
       expect(draft.texasDraft!.tileHands!.blue[id]).toHaveLength(6);
       expect(draft.texasDraft!.tileHands!.red[id]).toHaveLength(3);
     }
@@ -84,12 +91,12 @@ test.each(LARGE_6P_TYPES)(
       .map((pick) => pick.phase);
     expect(phases).toEqual(["texasFaction", ...getTexasTilePhases(type)]);
     expect(phases).toHaveLength(8);
-    expect(draft.pickOrder).toHaveLength(62);
+    expect(draft.pickOrder).toHaveLength(8 + totalTiles);
     for (const phase of phases) {
       if (isTexasTilePhase(phase)) {
         const hands =
           draft.texasDraft!.tileHands![getTexasTilePhaseColor(phase)];
-        const picks = players.map(({ id }) => ({
+        const picks = playersInDraft.map(({ id }) => ({
           playerId: id,
           value: hands[id][0],
         }));
@@ -100,7 +107,7 @@ test.each(LARGE_6P_TYPES)(
           selections: picks,
         });
       } else if (phase === "texasFaction") {
-        const picks = players.map(({ id }) => ({
+        const picks = playersInDraft.map(({ id }) => ({
           playerId: id,
           value: draft.texasDraft!.factionOptions![id][0],
         }));
@@ -112,7 +119,7 @@ test.each(LARGE_6P_TYPES)(
       }
     }
     const hands = draft.texasDraft!.playerTiles!;
-    expect(new Set(Object.values(hands).flat()).size).toBe(54);
+    expect(new Set(Object.values(hands).flat()).size).toBe(totalTiles);
     for (const hand of Object.values(hands)) {
       expect(hand.filter((id) => systemData[id].type === "BLUE")).toHaveLength(
         6,

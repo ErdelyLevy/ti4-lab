@@ -2,6 +2,7 @@ import { DemoTile, DraftType } from "~/types";
 import { draftConfig } from "~/draft";
 import { hydrateDemoMap } from "~/utils/map";
 import { std4p } from "~/draft/std4p";
+import type { LargeDraftType } from "~/draft/large6p/config";
 import type { DraftFormatDescriptionData } from "./-components/DraftFormatDescription";
 
 export type ChoosableDraftType = DraftType;
@@ -53,20 +54,22 @@ const NUCLEUS_DESCRIPTION: DraftFormatDescriptionData = {
 };
 
 function largeMap(
-  type: "milty6plarge" | "miltyeq6plarge" | "heisen6plarge",
+  type: LargeDraftType,
   title: string,
   description: string,
   features: DraftFormatDescriptionData["features"],
 ): PrechoiceMap {
+  const config = draftConfig[type];
+  const titles = type.startsWith("heisen")
+    ? ["P1", "P2", "P3", "P4", "P5", "P6"]
+    : ["Speaker", "2nd", "3rd", "4th", "5th", "6th"];
   return {
     title,
     description,
     descriptionData: { tagline: "Four rings", description, features },
-    map: hydrateDemoMap(draftConfig[type]),
-    titles: type === "heisen6plarge"
-      ? ["P1", "P2", "P3", "P4", "P5", "P6"]
-      : ["Speaker", "2nd", "3rd", "4th", "5th", "6th"],
-    playerCount: 6,
+    map: hydrateDemoMap(config),
+    titles: titles.slice(0, config.numPlayers),
+    playerCount: config.numPlayers,
   };
 }
 
@@ -220,6 +223,18 @@ export const MAPS: Record<ChoosableDraftType, PrechoiceMap> = {
     "Draft the outer two rings in six-system slices around an 18-system nucleus. Speaker order and seat selection are separate.",
     [{ icon: "slices", label: "6 systems per slice" }, { icon: "nucleus", label: "18 shared systems" }],
   ),
+  milty5plarge: largeMap("milty5plarge", "Milty Large",
+    "Draft all 45 systems in nine-system slices. Ten hyperlane tiles replace the sixth seat.",
+    [{ icon: "slices", label: "9 systems per slice" }],
+  ),
+  miltyeq5plarge: largeMap("miltyeq5plarge", "Milty EQ Large",
+    "Draft symmetric seven-system slices with ten shared systems and a hyperlane seam.",
+    [{ icon: "slices", label: "7 systems per slice" }, { icon: "equidistant", label: "10 shared systems" }],
+  ),
+  heisen5plarge: largeMap("heisen5plarge", "Nucleus Large",
+    "Draft six-system slices around a 15-system nucleus. The hyperlanes connect the two seats on either side.",
+    [{ icon: "slices", label: "6 systems per slice" }, { icon: "nucleus", label: "15 shared systems" }],
+  ),
   miltyeq8p: {
     title: "Milty EQ (8P)",
     description:
@@ -234,6 +249,7 @@ export const MAPS: Record<ChoosableDraftType, PrechoiceMap> = {
 export const isMiltyVariant = (mapType: ChoosableDraftType) =>
   mapType === "milty" ||
   mapType === "milty6plarge" ||
+  mapType === "milty5plarge" ||
   mapType === "milty4p" ||
   mapType === "milty5p" ||
   mapType === "milty7p" ||
@@ -242,6 +258,7 @@ export const isMiltyVariant = (mapType: ChoosableDraftType) =>
 export const isMiltyEqVariant = (mapType: ChoosableDraftType) =>
   mapType === "miltyeq" ||
   mapType === "miltyeq6plarge" ||
+  mapType === "miltyeq5plarge" ||
   mapType === "miltyeq4p" ||
   mapType === "miltyeq5p" ||
   mapType === "miltyeq7p" ||

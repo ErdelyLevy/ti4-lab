@@ -194,6 +194,9 @@ function formatDraftType(type: string, playerCount: number): string {
   const typeMap: Record<string, string> = {
     milty: "Milty Draft",
     miltyeq: "Milty Equidistant Draft",
+    milty5plarge: "Milty Large",
+    miltyeq5plarge: "Milty EQ Large",
+    heisen5plarge: "Nucleus Large",
     milty6plarge: "Milty Large",
     miltyeq6plarge: "Milty EQ Large",
     heisen6plarge: "Nucleus Large",

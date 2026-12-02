@@ -1,5 +1,4 @@
-import { getAllNeighbors } from "~/utils/hexDistance";
-import { mapStringOrder } from "~/data/mapStringOrder";
+import { buildHexGraph, getGraphNeighbors } from "~/utils/hexDistance";
 import { factionSystems, systemData } from "~/data/systemData";
 import { miltySystemTiers } from "~/data/miltyTileTiers";
 import {
@@ -21,10 +20,10 @@ import { isAlpha, isBeta, isLegendary } from "../helpers/sliceGeneration";
 import { shuffle } from "../helpers/randomization";
 import { DEFAULT_SLICE_SETTINGS } from "../sliceSettings";
 import type { DraftConfig, SliceGenerationConfig } from "../types";
-import type { Large6pType } from "./config";
+import type { LargeDraftType } from "./config";
 
 type Layout = Omit<DraftConfig, "generateSlices" | "generateMap"> & {
-  type: Large6pType;
+  type: LargeDraftType;
 };
 
 const isRed = (id: SystemId) => systemData[id].type === "RED";
@@ -32,7 +31,7 @@ const isAnomaly = (id: SystemId) => systemData[id].anomalies.length > 0;
 const special = [isAlpha, isBeta, isLegendary];
 const maxAttempts = 700;
 export const LARGE_NUCLEUS_PATH = [0, 3];
-export const LARGE_6P_MIN_RED = 18;
+export const largeDraftMinRed = (players: number) => 3 * players;
 
 function resolveLimit(
   value: number | null | undefined,
@@ -52,21 +51,26 @@ type RollOptions = {
   };
 };
 
-export function large6pRedRange(type: Large6pType, hasMinorFactions: boolean) {
-  if (
-    type === "milty6plarge" ||
-    (type === "miltyeq6plarge" && hasMinorFactions)
-  ) {
+export function largeDraftRedRange(
+  type: LargeDraftType,
+  hasMinorFactions: boolean,
+) {
+  const isEq = type.startsWith("miltyeq");
+  if ((!isEq && type.startsWith("milty")) || (isEq && hasMinorFactions)) {
     return { min: 3, max: 3 };
   }
-  return { min: 2, max: type === "miltyeq6plarge" ? 3 : 2 };
+  return { min: 2, max: isEq ? 3 : 2 };
 }
 
-export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
+export function createLargeDraftGenerator(layout: Layout, seats: number[][]) {
   const { type, numSystemsInSlice: size, modifiableMapTiles: shared } = layout;
   const defaults = DEFAULT_SLICE_SETTINGS[type];
-  const grid = mapStringOrder.map((position) => ({ position }));
-  const neighbors = grid.map((_, idx) => getAllNeighbors(grid, idx));
+  const template = generateEmptyMap(layout);
+  const graph = buildHexGraph(template, { includeOpenTiles: true });
+  const neighbors = template.map(({ idx }) => getGraphNeighbors(graph, idx));
+  const adjacency = new globalThis.Map(neighbors.entries());
+  const isNucleus = type.startsWith("heisen");
+  const isEq = type.startsWith("miltyeq");
   const hasConflict = (indices: Set<number>) =>
     [...indices].some((idx) => neighbors[idx].some((adj) => indices.has(adj)));
 
@@ -241,7 +245,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
       Math.max(0, (count ?? 0) - otherSlices.filter(qualityRules[i]).length),
     );
     const forcedSliceHomes =
-      type === "milty6plarge" &&
+      !isEq && !isNucleus &&
       config.hasMinorFactions &&
       config.minorFactionPool
         ? [...new Set(config.minorFactionPool)].filter(
@@ -250,7 +254,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         : undefined;
     if (forcedSliceHomes && forcedSliceHomes.length < sliceCount)
       return undefined;
-    const { min, max } = large6pRedRange(type, !!config.hasMinorFactions);
+    const { min, max } = largeDraftRedRange(type, !!config.hasMinorFactions);
     if (
       !fixedSlices &&
       (minValue > maxValue ||
@@ -415,7 +419,10 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         .sort((a, b) => a - b)
         .slice(0, layout.numPlayers)
         .reduce((a, b) => a + b, 0);
-      let redsNeeded = Math.max(0, LARGE_6P_MIN_RED - fewestDraftedRed);
+      let redsNeeded = Math.max(
+        0,
+        largeDraftMinRed(layout.numPlayers) - fewestDraftedRed,
+      );
       for (const idx of locations) {
         const candidates = remaining.filter(
           (id) =>
@@ -426,8 +433,8 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
               map,
               idx,
               id,
-              undefined,
-              type === "heisen6plarge"
+              adjacency,
+              isNucleus
                 ? { anomalies: true, wormholes: ["ALPHA", "BETA"] }
                 : ANOMALY_RULES,
             ),
@@ -437,7 +444,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         const preferred = candidates.filter((id) => isRed(id) === preferRed);
         const choices = preferred.length ? preferred : candidates;
         const id =
-          type === "heisen6plarge"
+          isNucleus
             ? spreadWormholes(choices, map, idx)
             : choices[0];
         if (!id) break;
@@ -479,7 +486,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
             const id = factionSystems[faction]!.id;
             return (
               (!isAnomaly(id) || canPlaceAnomaly) &&
-              isPlacementLegal(map, idx, id, undefined, ANOMALY_RULES)
+              isPlacementLegal(map, idx, id, adjacency, ANOMALY_RULES)
             );
           });
           if (choice === -1) break;
@@ -516,7 +523,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
       factionPool?: FactionId[],
     ) => {
       const mode = settings.minorFactionsMode?.mode;
-      const eqMode = type === "miltyeq6plarge" ? mode : undefined;
+      const eqMode = isEq ? mode : undefined;
       let eqFactionPool: FactionId[] | undefined;
       if (eqMode === "random") {
         const count = layout.minorFactionsEqPositions?.length ?? 0;

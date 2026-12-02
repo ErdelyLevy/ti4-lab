@@ -3,7 +3,7 @@ import { getAllSliceValues, calculateBalanceGap } from "./sliceScoring";
 import { systemData } from "~/data/systemData";
 import { buildHexGraph } from "~/utils/hexDistance";
 import { shuffle } from "~/draft/helpers/randomization";
-import { countMapLegalityViolations } from "./mapLegality";
+import { buildAdjacencyMap, countMapLegalityViolations } from "./mapLegality";
 
 /**
  * Attempt to improve the balance gap by swapping two systems
@@ -24,8 +24,9 @@ export function improveBalance(map: Map): Map | null {
 
   // Build graph once - valid for all swaps since we only swap non-hyperlane systems
   const graph = buildHexGraph(map);
+  const adjacency = buildAdjacencyMap(map, graph);
   const currentBalanceGap = calculateBalanceGap(getAllSliceValues(map, graph));
-  const currentLegalityViolations = countMapLegalityViolations(map);
+  const currentLegalityViolations = countMapLegalityViolations(map, adjacency);
 
   for (let a = 0; a < shuffledIndices.length; a++) {
     for (let b = 0; b < shuffledIndices.length; b++) {
@@ -48,7 +49,7 @@ export function improveBalance(map: Map): Map | null {
         return tile;
       });
 
-      if (countMapLegalityViolations(newMap) > currentLegalityViolations) {
+      if (countMapLegalityViolations(newMap, adjacency) > currentLegalityViolations) {
         continue;
       }
 

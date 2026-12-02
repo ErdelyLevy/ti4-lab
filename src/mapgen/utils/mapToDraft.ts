@@ -21,6 +21,7 @@ export type SeededMapData = {
 export const mapConfigToCompatibleDraftTypes: Record<string, DraftType[]> = {
   milty6p: ["milty", "miltyeq", "heisen"],
   milty6plarge: ["milty6plarge", "miltyeq6plarge", "heisen6plarge"],
+  milty5plarge: ["milty5plarge", "miltyeq5plarge", "heisen5plarge"],
   milty4p: ["milty4p", "miltyeq4p"],
   hyperlane4p: ["milty4p", "miltyeq4p"],
   std4p: ["std4p"],

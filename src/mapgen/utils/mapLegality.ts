@@ -90,14 +90,17 @@ export function isPlacementLegal(
 /**
  * Count illegal adjacency pairs on the map.
  */
-export function countMapLegalityViolations(map: Map): number {
+export function countMapLegalityViolations(
+  map: Map,
+  adjacencyMap = buildAdjacencyMap(map),
+): number {
   let violations = 0;
 
   for (let i = 0; i < map.length; i++) {
     const tile = map[i];
     if (tile.type !== "SYSTEM") continue;
 
-    const adjacentIndices = getAllNeighbors(map, i);
+    const adjacentIndices = adjacencyMap.get(i) ?? [];
 
     for (const adjIdx of adjacentIndices) {
       if (adjIdx <= i) continue;

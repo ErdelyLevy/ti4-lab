@@ -1,5 +1,5 @@
 import { draftConfig } from "~/draft/draftConfig";
-import { isLarge6p } from "~/draft/large6p/config";
+import { isLargeDraft } from "~/draft/large6p/config";
 import { systemData } from "~/data/systemData";
 import { generateEmptyMap } from "~/utils/map";
 import type { DraftType, SystemId, TexasTilePhase } from "~/types";
@@ -15,7 +15,7 @@ const redPhases: TexasTilePhase[] = ["texasRedKeep1", "texasRedKeep"];
 const tilePhases = [...bluePhases, ...redPhases];
 
 export const getTexasHandSize = (type: DraftType) =>
-  isLarge6p(type) ? { blue: 6, red: 3 } : { blue: 3, red: 2 };
+  isLargeDraft(type) ? { blue: 6, red: 3 } : { blue: 3, red: 2 };
 
 export function getTexasTilePhases(type: DraftType) {
   const { blue, red } = getTexasHandSize(type);

@@ -1,8 +1,9 @@
 // Slice generation settings: types and per-format defaults. Pure data, no UI, so the server-side generators can import it.
 import { DEFAULT_SLICE_VALUE_MODIFIERS } from "~/stats";
-import type { Large6pType } from "./large6p/config";
+import type { Large6pType, LargeDraftType } from "./large6p/config";
 
-export type SliceSettingsFormatType = "milty" | "miltyeq" | "heisen" | Large6pType;
+type ClassicSliceSettingsFormatType = "milty" | "miltyeq" | "heisen";
+export type SliceSettingsFormatType = ClassicSliceSettingsFormatType | LargeDraftType;
 
 export interface SliceGenerationSettings {
   minSliceValue?: number;
@@ -31,8 +32,8 @@ export interface SliceGenerationSettings {
   nebulaOnPathPenalty: number;
 }
 
-export const DEFAULT_SLICE_SETTINGS: Record<
-  SliceSettingsFormatType,
+const SLICE_SETTINGS: Record<
+  ClassicSliceSettingsFormatType | Large6pType,
   SliceGenerationSettings
 > = {
   milty: {
@@ -118,4 +119,11 @@ export const DEFAULT_SLICE_SETTINGS: Record<
     minLegendaries: 0,
     ...DEFAULT_SLICE_VALUE_MODIFIERS,
   },
+};
+
+export const DEFAULT_SLICE_SETTINGS: Record<SliceSettingsFormatType, SliceGenerationSettings> = {
+  ...SLICE_SETTINGS,
+  milty5plarge: { ...SLICE_SETTINGS.milty6plarge },
+  miltyeq5plarge: { ...SLICE_SETTINGS.miltyeq6plarge },
+  heisen5plarge: { ...SLICE_SETTINGS.heisen6plarge },
 };

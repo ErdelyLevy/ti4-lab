@@ -22,9 +22,9 @@ type Props = {
 };
 
 const draftTypeLabel = (type: string) => {
-  if (type === "milty6plarge") return "Milty Large";
-  if (type === "miltyeq6plarge") return "Milty EQ Large";
-  if (type === "heisen6plarge") return "Nucleus Large";
+  if (type === "milty6plarge" || type === "milty5plarge") return "Milty Large";
+  if (type === "miltyeq6plarge" || type === "miltyeq5plarge") return "Milty EQ Large";
+  if (type === "heisen6plarge" || type === "heisen5plarge") return "Nucleus Large";
   if (type.startsWith("miltyeq")) return "Milty EQ";
   if (type.startsWith("milty")) return "Milty";
   if (type.startsWith("heisen")) return "Nucleus";

@@ -1,7 +1,7 @@
 import { Draft, DraftType, Slice, TechSpecialty, Tile, Wormhole } from "~/types";
 import { calcHexHeight, calculateMaxHexWidthRadius } from "~/utils/positioning";
 import { getBaseUrl } from "~/env.server";
-import { isLarge6p } from "~/draft/large6p/config";
+import { isLargeDraft } from "~/draft/large6p/config";
 import { hydratePresetMap, optimalStatsForSystems } from "~/utils/map";
 import {
   hydratePlayers,
@@ -357,19 +357,19 @@ function drawSliceMap(
 ): void {
   const gap = 6;
   const config = draftConfig[draftType];
-  const radius = isLarge6p(draftType)
+  const radius = isLargeDraft(draftType)
     ? calculateMaxHexWidthRadius(config.sliceConcentricCircles, width, gap)
     : 120;
   const hexHeight = calcHexHeight(radius);
 
   // Calculate slice height based on draft type (different configs have different slice heights)
-  const sliceHeight = isLarge6p(draftType) ? config.sliceHeight : 3;
+  const sliceHeight = isLargeDraft(draftType) ? config.sliceHeight : 3;
   const height = hexHeight * sliceHeight +
-    (isLarge6p(draftType) ? gap * sliceHeight + 10 : gap);
+    (isLargeDraft(draftType) ? gap * sliceHeight + 10 : gap);
 
   const hOffset = y + height - hexHeight - 10;
   const wOffset = x + width * 0.5 - radius +
-    (isLarge6p(draftType) ? radius * (config.wOffsetMultiplier ?? 0) : 0);
+    (isLargeDraft(draftType) ? radius * (config.wOffsetMultiplier ?? 0) : 0);
 
   tiles
     .filter((t) => !!t.position)

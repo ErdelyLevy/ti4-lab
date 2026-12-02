@@ -4,7 +4,7 @@ import { draftConfig } from "./draftConfig";
 /**
  * Formats that share slice geometry across player counts, so slices can be
  * kept as-is when players are added or removed in the draft builder.
- * The six-player large formats have distinct slice shapes and stay out of these families.
+ * The large formats have their own map layouts and stay out of these families.
  */
 const FORMAT_FAMILIES: DraftType[][] = [
   ["milty4p", "milty5p", "milty", "milty7p", "milty8p"],

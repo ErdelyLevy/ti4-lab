@@ -78,7 +78,7 @@ import { SliceScoringInfoModal } from "./SliceScoringInfoModal";
 import { MapStatsOverlay } from "./MapStatsOverlay";
 import { systemData } from "~/data/systemData";
 import { ShareMapModal } from "./ShareMapModal";
-import { mapConfigs, matchesLarge6pMap } from "~/mapgen/mapConfigs";
+import { mapConfigs, matchesLarge5pMap, matchesLarge6pMap } from "~/mapgen/mapConfigs";
 import { useBaseUrl } from "~/hooks/useBaseUrl";
 import { DraftTypeSelectionModal } from "./DraftTypeSelectionModal";
 import { MapStringImportExportModal } from "./MapStringImportExportModal";
@@ -164,7 +164,10 @@ function MapGeneratorContent() {
     useDisclosure(false);
   const [publishOpened, { open: openPublish, close: closePublish }] =
     useDisclosure(false);
-  const compatibleDraftTypes = mapConfigId === "milty6plarge" && !matchesLarge6pMap(map)
+  const invalidLargeLayout =
+    (mapConfigId === "milty5plarge" && !matchesLarge5pMap(map)) ||
+    (mapConfigId === "milty6plarge" && !matchesLarge6pMap(map));
+  const compatibleDraftTypes = invalidLargeLayout
     ? undefined
     : mapConfigToCompatibleDraftTypes[mapConfigId];
   const [publishName, setPublishName] = useState("");

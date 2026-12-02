@@ -4,7 +4,14 @@
  */
 import { heisen } from "./heisen";
 import { heisen8p } from "./heisen8p";
-import { heisen6plarge, milty6plarge, miltyeq6plarge } from "./large6p/config";
+import {
+  heisen5plarge,
+  heisen6plarge,
+  milty5plarge,
+  milty6plarge,
+  miltyeq5plarge,
+  miltyeq6plarge,
+} from "./large6p/config";
 import { milty } from "./milty";
 import { milty4p } from "./milty4p";
 import { milty5p } from "./milty5p";
@@ -40,4 +47,7 @@ export const draftConfig: Record<DraftType, DraftConfig> = {
   milty6plarge,
   miltyeq6plarge,
   heisen6plarge,
+  milty5plarge,
+  miltyeq5plarge,
+  heisen5plarge,
 };

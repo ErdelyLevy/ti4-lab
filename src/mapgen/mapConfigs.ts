@@ -1,7 +1,8 @@
 import { SystemId, Map, SystemTile, HomeTile, OpenTile } from "~/types";
 import { MapSize } from "~/draft/types";
 import { mapStringOrder } from "~/data/mapStringOrder";
-import { milty6plarge } from "~/draft/large6p/config";
+import { milty5plarge, milty6plarge } from "~/draft/large6p/config";
+import { systemData } from "~/data/systemData";
 import {
   STANDARD_6P_HOME_POSITIONS,
   STANDARD_5P_HOME_POSITIONS,
@@ -64,6 +65,16 @@ export const mapConfigs: Record<string, MapConfig> = {
     homeIdxInMapString: STANDARD_5P_HOME_POSITIONS,
     presetTiles: {},
     closedMapTiles: [],
+  },
+  milty5plarge: {
+    id: "milty5plarge",
+    name: "Large 5p",
+    description: "Five-player map with four rings and a hyperlane seam",
+    mapSize: 4,
+    numPlayers: milty5plarge.numPlayers,
+    homeIdxInMapString: milty5plarge.homeIdxInMapString,
+    presetTiles: milty5plarge.presetTiles,
+    closedMapTiles: milty5plarge.closedMapTiles,
   },
   milty4p: {
     id: "milty4p",
@@ -200,15 +211,33 @@ export const mapConfigs: Record<string, MapConfig> = {
 
 export const defaultMapConfigId = "milty6p";
 
-export function matchesLarge6pMap(map: Map) {
+function matchesLargeHomeLayout(map: Map, config: MapConfig) {
   const homes = map.filter((tile) => tile.type === "HOME");
   return map.length === 61 &&
     !map.some((tile) => tile.type === "CLOSED") &&
-    homes.length === milty6plarge.numPlayers &&
-    milty6plarge.homeIdxInMapString.every((idx, seat) => {
+    homes.length === config.numPlayers &&
+    config.homeIdxInMapString.every((idx, seat) => {
       const tile = map[idx];
       return tile.type === "HOME" && tile.seat === seat;
     });
+}
+
+export function matchesLarge6pMap(map: Map) {
+  return matchesLargeHomeLayout(map, mapConfigs.milty6plarge);
+}
+
+export function matchesLarge5pMap(map: Map) {
+  const config = mapConfigs.milty5plarge;
+  if (!matchesLargeHomeLayout(map, config)) return false;
+  return map.every((tile, idx) => {
+    const preset = config.presetTiles[idx];
+    if (!preset) {
+      return tile.type !== "SYSTEM" || systemData[tile.systemId]?.type !== "HYPERLANE";
+    }
+    return tile.type === "SYSTEM" &&
+      tile.systemId === preset.systemId &&
+      (tile.rotation ?? 0) === (preset.rotation ?? 0);
+  });
 }
 
 /**

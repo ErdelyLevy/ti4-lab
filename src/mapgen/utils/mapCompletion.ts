@@ -1,6 +1,7 @@
 import { Map, SystemId } from "~/types";
 import { systemData } from "~/data/systemData";
 import { shuffle } from "~/draft/helpers/randomization";
+import { buildHexGraph } from "~/utils/hexDistance";
 import { isPlacementLegal, buildAdjacencyMap } from "./mapLegality";
 
 /**
@@ -153,7 +154,10 @@ export function autoCompleteMap(
   const redTileRatio = 11 / 30;
   const minRedTiles = Math.round(openIndices.length * redTileRatio);
 
-  const adjacencyMap = buildAdjacencyMap(currentMap);
+  const adjacencyMap = buildAdjacencyMap(
+    currentMap,
+    buildHexGraph(currentMap, { includeOpenTiles: true }),
+  );
 
   const selectedSystems = selectSystemPool(
     availableSystemIds,
