@@ -11,7 +11,5 @@ export type NewDraftHandoff =
 declare module "@tanstack/react-router" {
   interface HistoryState {
     newDraft?: NewDraftHandoff;
-    /** Set when /draft/new bounced back because the settings couldn't build a draft. */
-    invalidDraftParameters?: boolean;
   }
 }

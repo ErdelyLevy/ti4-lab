@@ -1,5 +1,5 @@
 import { DiscordData, DraftSettings, GameSet } from "~/types";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DemoMap } from "~/components/DemoMap";
 import {
@@ -92,9 +92,6 @@ function decodeDiscordData(discord: string | undefined) {
 }
 
 function DraftPrechoice() {
-  const invalidDraftParameters = useLocation({
-    select: (location) => location.state.invalidDraftParameters,
-  });
   const navigate = Route.useNavigate();
   const createDraft = useCreateDraft();
   const {
@@ -402,18 +399,10 @@ function DraftPrechoice() {
       />
 
       <div className={classes.page}>
-        {(mapSlicesString ||
-          discordData ||
-          invalidDraftParameters) && (
+        {(mapSlicesString || discordData) && (
           <div className={classes.banners}>
             {mapSlicesString && <SeededMapBanner />}
             {discordData && <DiscordBanner />}
-            {invalidDraftParameters && (
-              <Notice tone="danger" title="Invalid draft parameters">
-                Could not generate a draft with the given parameters. Please
-                try different minimal/total optimal values.
-              </Notice>
-            )}
           </div>
         )}
 
@@ -476,7 +465,7 @@ function DraftPrechoice() {
               )}
               {draftMode !== "texasStyle" && largePoolTooSmall && (
                 <Notice tone="warning" title="More system tiles needed">
-                  Enable more tile sets to fill six slices and the shared map.
+                  Enable more tile sets to fill {playerCount} slices and the shared map.
                 </Notice>
               )}
               {texasPoolTooSmall && (

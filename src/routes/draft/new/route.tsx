@@ -25,7 +25,7 @@ import { SaveDraftPresetModal, SaveToHubModal } from "./-components/SaveDraftPre
 import { BuilderSection } from "./-sections/BuilderSection";
 import { MAPS } from "~/routes/draft/prechoice/-maps";
 import { appPath } from "~/utils/appPath";
-import { Button, Code, Heading, Text, useDisclosure } from "~/ui";
+import { Button, Code, Heading, notify, Text, useDisclosure } from "~/ui";
 import classes from "./route.module.css";
 
 export const Route = createFileRoute("/draft/new")({
@@ -54,6 +54,7 @@ function DraftNew() {
   const isTexasStyle = draft.settings.draftGameMode === "texasStyle";
   const isPresetMapDraft = draft.settings.draftGameMode === "presetMap";
   const autoCreatedRef = useRef(false);
+  const generationFailedRef = useRef(false);
 
   useEffect(() => {
     if (!handoff) {
@@ -76,17 +77,20 @@ function DraftNew() {
       return;
     }
 
+    if (generationFailedRef.current) return;
+
     const { draftSettings, players, discordData } = handoff;
     actions.initializeDraft(draftSettings, players, { discord: discordData });
 
-    if (
-      draftSettings.draftGameMode !== "presetMap" &&
-      draftStore.getState().draft.slices.length === 0
-    ) {
-      navigate({
-        to: "/draft/prechoice",
-        state: { invalidDraftParameters: true },
+    if (!draftStore.getState().initialized) {
+      generationFailedRef.current = true;
+      notify({
+        tone: "danger",
+        title: "Invalid draft parameters",
+        message: "Could not generate a draft. Adjust Slice settings or enable more system tiles and try again.",
+        timeout: 7000,
       });
+      navigate({ to: "/draft/prechoice", replace: true });
       return;
     }
 
