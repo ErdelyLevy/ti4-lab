@@ -13,6 +13,10 @@ export const LARGE_6P_SLICE: [number, number][] = [
   [1, 2],
 ];
 
+// Remove the equidistants in rings 2 and 4. Reflection across the home-to-Rex
+// axis maps [x, y] to [-x, x + y] and leaves the remaining slice unchanged.
+export const LARGE_6P_EQ_SLICE = LARGE_6P_SLICE.filter((_, i) => i !== 5 && i !== 8);
+
 /**
  * Slices shapres as used by TTPG.
  * Different from the shapes used in the rest of the code base (unfortunately)

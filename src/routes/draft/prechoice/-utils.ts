@@ -173,11 +173,12 @@ export function getMaxAvailableSlices(
 ) {
   const systemPool = getSystemPool(tileGameSets);
   if (isLarge6p(mapType)) {
-    const { numPlayers, numSystemsInSlice, modifiableMapTiles } =
+    const { numPlayers, numSystemsInSlice, modifiableMapTiles, minorFactionsEqPositions } =
       draftConfig[mapType];
     const { total, red, blue } = countTileColors(systemPool);
     const range = large6pRedRange(mapType, hasMinorFactions);
-    const shared = hasMinorFactions ? 0 : modifiableMapTiles.length;
+    const shared = modifiableMapTiles.length -
+      (hasMinorFactions ? minorFactionsEqPositions?.length ?? 0 : 0);
     const legends = countTileColors(
       systemPool.filter((id) => isLegendary(systemData[id])),
     );

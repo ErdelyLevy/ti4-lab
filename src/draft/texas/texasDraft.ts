@@ -9,16 +9,11 @@ import {
   SystemId,
   TexasDraftState,
 } from "~/types";
+import { getTexasTilePhaseColor, isTexasTilePhase } from "./texasCompatibility";
+
+export { isTexasTilePhase } from "./texasCompatibility";
 
 export const TEXAS_REDRAW_VALUE = "REDRAW";
-
-export function isTexasTilePhase(phase: SimultaneousPickType) {
-  return (
-    phase === "texasBlueKeep1" ||
-    phase === "texasBlueKeep2" ||
-    phase === "texasRedKeep"
-  );
-}
 
 export function createTexasSeatAssignments(
   players: Player[],
@@ -78,12 +73,14 @@ export function dealTexasFactionOptions(
 export function dealTexasTiles(
   systemPool: SystemId[],
   players: Player[],
+  handSize: { blue: number; red: number } = { blue: 3, red: 2 },
 ): Pick<TexasDraftState, "tileHands" | "tileKeeps" | "initialTileHands"> {
+  const uniquePool = [...new Set(systemPool)];
   const bluePool = shuffle(
-    systemPool.filter((id) => systemData[id]?.type === "BLUE"),
+    uniquePool.filter((id) => systemData[id]?.type === "BLUE"),
   );
   const redPool = shuffle(
-    systemPool.filter((id) => systemData[id]?.type === "RED"),
+    uniquePool.filter((id) => systemData[id]?.type === "RED"),
   );
 
   const tileHands = {
@@ -92,8 +89,8 @@ export function dealTexasTiles(
   };
 
   players.forEach((player) => {
-    tileHands.blue[player.id] = bluePool.splice(0, 3);
-    tileHands.red[player.id] = redPool.splice(0, 2);
+    tileHands.blue[player.id] = bluePool.splice(0, handSize.blue);
+    tileHands.red[player.id] = redPool.splice(0, handSize.red);
   });
 
   const initialTileHands = {
@@ -194,13 +191,7 @@ export function applyTexasTileCommit(
     draft.texasDraft!.tileHands![color] = nextHands;
   };
 
-  if (phase === "texasBlueKeep1" || phase === "texasBlueKeep2") {
-    applyPass("blue");
-  }
-
-  if (phase === "texasRedKeep") {
-    applyPass("red");
-  }
+  if (isTexasTilePhase(phase)) applyPass(getTexasTilePhaseColor(phase));
 
   if (phase === "texasRedKeep") {
     const finalTiles: Record<PlayerId, SystemId[]> = {};

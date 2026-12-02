@@ -9,6 +9,7 @@ import {
   applyTexasTileCommit,
   isTexasTilePhase,
 } from "~/draft/texas/texasDraft";
+import { getTexasTilePhaseColor } from "~/draft/texas/texasCompatibility";
 import {
   clearStagedSelections,
   createDraft as insertDraft,
@@ -32,6 +33,7 @@ import {
   PlayerId,
   PRIORITY_PHASE,
   SimultaneousPickType,
+  SystemId,
 } from "~/types";
 import {
   broadcastDraftWithStaged,
@@ -255,6 +257,13 @@ export const stageSimultaneousPick = createServerFn({ method: "POST" })
         success: false as const,
         error: "Not in simultaneous selection phase",
       };
+    }
+
+    if (isTexasTilePhase(phase)) {
+      const hand = draft.texasDraft?.tileHands?.[getTexasTilePhaseColor(phase)][playerId];
+      if (!hand?.includes(value as SystemId)) {
+        return { success: false as const, error: "Tile is not in the player's hand" };
+      }
     }
 
     await upsertStagedSelection(id, phase, playerId, value);

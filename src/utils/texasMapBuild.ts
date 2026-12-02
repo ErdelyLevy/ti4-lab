@@ -36,26 +36,40 @@ export function getPlaceableTileIndices(
   const draggedSystem = systemData[draggedSystemId];
   if (!draggedSystem) return baseIndices;
 
-  const hasNonAnomalyOption = playerTiles.some(
-    (tileId) => systemData[tileId]?.anomalies.length === 0,
-  );
-  // Only enforce a rule when the player could place something else instead.
-  const rules: AdjacencyRules = {
-    anomalies: hasNonAnomalyOption,
-    wormholes: draggedSystem.wormholes.filter((wormholeType) =>
-      playerTiles.some(
-        (tileId) => !systemData[tileId]?.wormholes.includes(wormholeType),
-      ),
-    ),
-  };
-
   // OPEN tiles need graph edges to detect hyperlane-connected neighbors.
   const adjacencyMap = buildAdjacencyMap(
     map,
     buildHexGraph(map, { includeOpenTiles: true }),
   );
 
-  return baseIndices.filter((idx) =>
-    isPlacementLegal(map, idx, draggedSystemId, adjacencyMap, rules),
+  const hasNonAnomalyOption = playerTiles.some(
+    (tileId) => systemData[tileId]?.anomalies.length === 0,
   );
+  const legalPositions = (id: SystemId) => {
+    const system = systemData[id];
+    if (!system) return [];
+    // Waive a restriction when every tile in the hand has the same conflict.
+    const rules: AdjacencyRules = {
+      anomalies: hasNonAnomalyOption,
+      wormholes: system.wormholes.filter((hole) =>
+        playerTiles.some(
+          (tileId) => !systemData[tileId]?.wormholes.includes(hole),
+        ),
+      ),
+    };
+    return baseIndices.filter((idx) =>
+      isPlacementLegal(map, idx, id, adjacencyMap, rules),
+    );
+  };
+  const legal = legalPositions(draggedSystemId);
+  if (
+    legal.length ||
+    playerTiles.some(
+      (id) => id !== draggedSystemId && legalPositions(id).length,
+    )
+  ) {
+    return legal;
+  }
+  // A hand can contain alternatives that are all blocked for different reasons.
+  return baseIndices;
 }

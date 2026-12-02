@@ -104,7 +104,7 @@ export function buildSliceValueConfig(
  */
 function getEquidistantIndices(draftType: string): number[] {
   if (draftType === "milty6plarge") return [5, 8];
-  if (draftType === "miltyeq6plarge" || draftType === "heisen6plarge") return [5];
+  if (draftType === "heisen6plarge") return [5];
   if (
     draftType === "milty" ||
     draftType === "milty5p" ||

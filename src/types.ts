@@ -199,13 +199,16 @@ export type PlayerId = number;
 export const PRIORITY_PHASE = -1;
 export const HOME_PHASE = -2;
 
+export type TexasTilePhase =
+  | `texasBlueKeep${1 | 2 | 3 | 4 | 5}`
+  | "texasRedKeep1"
+  | "texasRedKeep";
+
 export type SimultaneousPickType =
   | "priorityValue"
   | "homeSystem"
   | "texasFaction"
-  | "texasBlueKeep1"
-  | "texasBlueKeep2"
-  | "texasRedKeep";
+  | TexasTilePhase;
 
 export type DraftPick =
   | PlayerId

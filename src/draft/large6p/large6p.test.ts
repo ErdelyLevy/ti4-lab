@@ -85,7 +85,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe.each([
   ["milty6plarge", 9, 0],
-  ["miltyeq6plarge", 8, 6],
+  ["miltyeq6plarge", 7, 12],
   ["heisen6plarge", 6, 18],
 ] as const)("%s", (type, size, sharedCount) => {
   const config = draftConfig[type];
@@ -120,14 +120,27 @@ describe.each([
       mapStringOrder.map((_, idx) => idx),
     );
     if (type === "miltyeq6plarge") {
+      const north = config.seatTilePlacement[0];
+      for (const [x, y] of north) {
+        expect(north).toContainEqual([0 - x, x + y]);
+      }
+      const borders = new Map<string, number[]>();
       for (const idx of config.modifiableMapTiles) {
         const distances = config.homeIdxInMapString.map((home) =>
           axialDistance(mapStringOrder[home], mapStringOrder[idx]),
         );
-        expect(
-          distances.filter((distance) => distance === Math.min(...distances)),
-        ).toEqual([3, 3]);
+        const distance = Math.min(...distances);
+        const seats = distances.flatMap((d, seat) =>
+          d === distance ? [seat] : [],
+        );
+        expect(seats).toHaveLength(2);
+        expect([1, 5]).toContain(seats[1] - seats[0]);
+        const border = seats.join(",");
+        borders.set(border, [...(borders.get(border) ?? []), distance]);
       }
+      expect(borders.size).toBe(6);
+      for (const distances of borders.values())
+        expect(distances.sort()).toEqual([2, 3]);
     }
     if (type === "heisen6plarge") {
       expect(config.modifiableMapTiles).toEqual(
@@ -288,7 +301,8 @@ test("places six distinct minor factions in the shared Milty EQ Large slots", ()
     players,
   );
   expect(initial).toBeDefined();
-  const homes = config.modifiableMapTiles.map((idx) => {
+  const minorPositions = config.minorFactionsEqPositions!;
+  const homes = minorPositions.map((idx) => {
     const tile = initial!.presetMap[idx];
     return tile.type === "SYSTEM"
       ? systemData[tile.systemId].faction
@@ -296,15 +310,43 @@ test("places six distinct minor factions in the shared Milty EQ Large slots", ()
   });
   expect(homes.every(Boolean)).toBe(true);
   expect(new Set(homes).size).toBe(6);
+  const otherShared = config.modifiableMapTiles.filter(
+    (idx) => !minorPositions.includes(idx),
+  );
+  expect(otherShared).toHaveLength(6);
+  expect(
+    otherShared.every((idx) => initial!.presetMap[idx].type === "SYSTEM"),
+  ).toBe(true);
   expect(
     homes.every((faction) => !initial!.availableFactions?.includes(faction!)),
   ).toBe(true);
 });
 
+test("keeps the six outer systems fixed when Milty EQ Large drafts minor factions", () => {
+  seedRandom(53);
+  const type = "miltyeq6plarge";
+  const config = draftConfig[type];
+  const draft = buildInitialDraft(
+    {
+      ...settings(type),
+      minorFactionsMode: { mode: "sharedPool" },
+      minorFactionsInSharedPool: true,
+    },
+    players,
+  );
+  expect(draft).toBeDefined();
+  for (const idx of config.modifiableMapTiles) {
+    const expected = config.minorFactionsEqPositions!.includes(idx)
+      ? "OPEN"
+      : "SYSTEM";
+    expect(draft!.presetMap[idx].type).toBe(expected);
+  }
+});
+
 const supportedPools: { packs: GameSet[]; limits: number[] }[] = [
   { packs: ["base", "pok"], limits: [6, 6, 6] },
   { packs: gameSets, limits: [7, 8, 8] },
-  { packs: [...gameSets, "unchartedstars"], limits: [9, 10, 12] },
+  { packs: [...gameSets, "unchartedstars"], limits: [9, 11, 12] },
 ];
 
 test.each(supportedPools)(

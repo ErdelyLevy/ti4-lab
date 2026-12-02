@@ -50,6 +50,7 @@ import {
 import { dealFactionBags } from "./utils/factionBags";
 import { getRandomSliceNames } from "./data/sliceWords";
 import { formatForPlayerCount } from "./draft/playerCountFormats";
+import { getPlaceableTileIndices } from "~/utils/texasMapBuild";
 
 type SelectionType = PlayerDraftSelection["type"];
 
@@ -451,6 +452,7 @@ export const draftStore = createStore<DraftV2State>()(
           if (!playerTiles || !playerTiles.includes(systemId)) return;
           const mapTile = state.draft.presetMap[mapIdx];
           if (!mapTile || mapTile.type !== "OPEN") return;
+          if (!getPlaceableTileIndices(state.draft.presetMap, playerTiles, systemId).includes(mapIdx)) return;
 
           state.draft.presetMap[mapIdx] = {
             ...mapTile,

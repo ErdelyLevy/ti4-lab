@@ -1,7 +1,11 @@
-import { getTileCount, getRingStartIndex } from "~/utils/hexCoordinates";
+import {
+  getTileCount,
+  getRingForIndex,
+  getRingStartIndex,
+} from "~/utils/hexCoordinates";
 import { rotateSlice } from "~/utils/hexagonal";
 import { mapStringOrder } from "~/data/mapStringOrder";
-import { LARGE_6P_SLICE } from "../sliceShapes";
+import { LARGE_6P_EQ_SLICE, LARGE_6P_SLICE } from "../sliceShapes";
 import { DraftConfig } from "../types";
 import { createLarge6pGenerator } from "./generate";
 
@@ -39,9 +43,9 @@ function getCoreSlicePositions() {
 
 function createConfig(
   type: Large6pType,
-  numSystemsInSlice: number,
+  offsets: [number, number][],
+  mecatolPathSystemIndices: number[],
 ): DraftConfig {
-  const offsets = LARGE_6P_SLICE.slice(0, numSystemsInSlice);
   const seatTilePlacement = Object.fromEntries(
     homeIdxInMapString.map((_, seat) => [seat, rotateSlice(offsets, seat)]),
   );
@@ -64,14 +68,16 @@ function createConfig(
     mapSize,
     numPlayers,
     homeIdxInMapString,
-    numSystemsInSlice,
+    numSystemsInSlice: offsets.length,
     seatTilePlacement,
     modifiableMapTiles,
-    mecatolPathSystemIndices: type === "heisen6plarge" ? [1] : [1, 6, 7],
+    mecatolPathSystemIndices,
     coreSlicePositions:
       type === "heisen6plarge" ? getCoreSlicePositions() : undefined,
     minorFactionsEqPositions:
-      type === "miltyeq6plarge" ? modifiableMapTiles : undefined,
+      type === "miltyeq6plarge"
+        ? modifiableMapTiles.filter((idx) => getRingForIndex(idx) === 2)
+        : undefined,
     presetTiles: {},
     closedMapTiles: [],
     seatTilePositions: [
@@ -80,11 +86,23 @@ function createConfig(
     ],
     sliceHeight: type === "heisen6plarge" ? 3 : 4,
     sliceConcentricCircles: 2,
-    wOffsetMultiplier: -0.75,
+    wOffsetMultiplier: type === "miltyeq6plarge" ? 0 : -0.75,
   } satisfies Omit<DraftConfig, "generateSlices" | "generateMap">;
   return { ...layout, ...createLarge6pGenerator(layout, seatIndices) };
 }
 
-export const milty6plarge = createConfig("milty6plarge", 9);
-export const miltyeq6plarge = createConfig("miltyeq6plarge", 8);
-export const heisen6plarge = createConfig("heisen6plarge", 6);
+export const milty6plarge = createConfig(
+  "milty6plarge",
+  LARGE_6P_SLICE,
+  [1, 6, 7],
+);
+export const miltyeq6plarge = createConfig(
+  "miltyeq6plarge",
+  LARGE_6P_EQ_SLICE,
+  [1, 5, 6],
+);
+export const heisen6plarge = createConfig(
+  "heisen6plarge",
+  LARGE_6P_SLICE.slice(0, 6),
+  [1],
+);

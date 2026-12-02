@@ -2,7 +2,7 @@ import { desc, eq, sql, type SQL } from "drizzle-orm";
 import { db } from "./config.server";
 import { drafts, draftStagedSelections } from "./schema.server";
 import { generatePrettyUrlName } from "~/data/urlWords.server";
-import { Draft, SimultaneousPickType } from "~/types";
+import { Draft, SimultaneousPickType, TexasTilePhase } from "~/types";
 import { enqueueImageJob } from "~/utils/imageJobQueue.server";
 import { recordPresetMapPlay } from "./presetMap.server";
 import { v4 as uuidv4 } from "uuid";
@@ -50,9 +50,7 @@ export type DraftPhase =
   | "priorityValue"
   | "homeSystem"
   | "texasFaction"
-  | "texasBlueKeep1"
-  | "texasBlueKeep2"
-  | "texasRedKeep"
+  | TexasTilePhase
   | "texasMapBuild"
   | "standardPick"
   | "complete";

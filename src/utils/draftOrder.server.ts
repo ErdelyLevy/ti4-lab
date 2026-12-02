@@ -2,6 +2,7 @@ import { shuffle } from "~/draft/helpers/randomization";
 import { DraftPick, FactionId, Player, PlayerId, Draft } from "~/types";
 import { getRingForIndex } from "~/utils/hexCoordinates";
 import { dealFactionBags } from "~/utils/factionBags";
+import { getTexasTilePhases } from "~/draft/texas/texasCompatibility";
 
 type DraftOrderInput = Pick<
   Draft,
@@ -119,9 +120,9 @@ function createDraftOrder({
     );
 
     pickOrder.push({ kind: "simultaneous", phase: "texasFaction" });
-    pickOrder.push({ kind: "simultaneous", phase: "texasBlueKeep1" });
-    pickOrder.push({ kind: "simultaneous", phase: "texasBlueKeep2" });
-    pickOrder.push({ kind: "simultaneous", phase: "texasRedKeep" });
+    for (const phase of getTexasTilePhases(settings.type)) {
+      pickOrder.push({ kind: "simultaneous", phase });
+    }
 
     if (presetMap) {
       const ringCounts = getTexasRingPickCounts(presetMap);

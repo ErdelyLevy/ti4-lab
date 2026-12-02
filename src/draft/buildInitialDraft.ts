@@ -19,6 +19,7 @@ import {
   dealTexasFactionOptions,
   dealTexasTiles,
 } from "~/draft/texas/texasDraft";
+import { getTexasHandSize, getTexasSlotCounts } from "~/draft/texas/texasCompatibility";
 import { factions } from "~/data/factionData";
 import { systemData } from "~/data/systemData";
 import { mapStringOrder } from "~/data/mapStringOrder";
@@ -104,15 +105,23 @@ export function buildInitialTexasDraft(
   settings: DraftSettings,
   players: Player[],
   integrations: DraftIntegrations = {},
-): Draft {
+): Draft | undefined {
+  const systemPool = getSystemPool(settings.tileGameSets);
+  const slots = getTexasSlotCounts(settings.type, systemPool);
+  if (!slots.supported || !slots.enoughTiles || players.length !== draftConfig[settings.type].numPlayers) {
+    return undefined;
+  }
   const draftableFactions = getDraftableFactions(
     getFactionPool(settings.factionGameSets),
     null,
     settings.allowedFactions,
   );
+  const factionHandSize = settings.texasFactionHandSize ?? 2;
+  const bansPerPlayer = settings.modifiers?.banFactions?.numFactions ?? 0;
+  if (draftableFactions.length < players.length * (factionHandSize + bansPerPlayer)) return undefined;
   const texasDraft: TexasDraftState = {
     ...createTexasSeatAssignments(players),
-    ...dealTexasTiles(getSystemPool(settings.tileGameSets), players),
+    ...dealTexasTiles(systemPool, players, getTexasHandSize(settings.type)),
   };
   if (!settings.modifiers?.banFactions) {
     Object.assign(

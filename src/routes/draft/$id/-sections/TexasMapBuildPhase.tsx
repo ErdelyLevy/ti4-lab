@@ -28,6 +28,7 @@ import { useAdminControls } from "../-components/useAdminControls";
 import { PhaseBanner } from "../-components/SimultaneousPhaseHeader";
 import { playerColorOf, playerLetter } from "../-components/draftOrderUtils";
 import { TexasTile } from "./TexasTileDraftPhase";
+import { getTexasHandSize } from "~/draft/texas/texasCompatibility";
 import classes from "./TexasMapBuildPhase.module.css";
 
 const ringNames = {
@@ -39,6 +40,7 @@ const ringNames = {
 
 export function TexasMapBuildPhase() {
   const draft = useDraft((state) => state.draft);
+  const { blue, red } = getTexasHandSize(draft.settings.type);
   const { placeTexasTile } = useDraft((state) => state.draftActions);
   const { syncDraft, undoLastPick } = useSyncDraft();
   const {
@@ -155,7 +157,7 @@ export function TexasMapBuildPhase() {
             </Text>
           )}
           <p className={classes.trayLabel}>
-            Available tiles ({sortedPlayerTiles.length}/5)
+            Available tiles ({sortedPlayerTiles.length}/{blue + red})
           </p>
         </div>
         <div className={classes.trayList}>

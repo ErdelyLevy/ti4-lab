@@ -47,7 +47,7 @@ type RollOptions = {
   otherSlices?: SystemIds[];
   shared?: {
     fixedSlices?: SystemIds[];
-    minorFactions: FactionId[];
+    minorFactionPool?: FactionId[];
     keepOpen: boolean;
   };
 };
@@ -170,15 +170,19 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
   ) {
     if (!Number.isInteger(sliceCount) || sliceCount <= 0) return undefined;
     const fixedSlices = sharedOptions?.fixedSlices;
-    const minorFactions = sharedOptions?.minorFactions ?? [];
+    const minorFactionPool = sharedOptions?.minorFactionPool;
+    const minorFactionSlots =
+      minorFactionPool || sharedOptions?.keepOpen
+        ? (layout.minorFactionsEqPositions ?? [])
+        : [];
+    const sharedSystems = shared.filter(
+      (idx) => !minorFactionSlots.includes(idx),
+    );
     const pool = [...new Set(systemPool)].filter((id) => {
       const kind = systemData[id]?.type;
       return kind === "RED" || kind === "BLUE";
     });
-    const sharedCount =
-      sharedOptions && !sharedOptions.keepOpen
-        ? shared.length - minorFactions.length
-        : 0;
+    const sharedCount = sharedOptions ? sharedSystems.length : 0;
     const minValue = resolveLimit(
       config.minSliceValue,
       defaults.minSliceValue,
@@ -395,12 +399,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
       const place = (idx: number, systemId: SystemId) => {
         map[idx] = { ...map[idx], type: "SYSTEM", systemId };
       };
-      minorFactions.forEach((faction, i) =>
-        place(shared[i], factionSystems[faction]!.id),
-      );
-      const locations = sharedOptions.keepOpen
-        ? []
-        : shuffle(shared.slice(minorFactions.length));
+      const locations = shuffle(sharedSystems);
       // Fill the most constrained shared positions first so open positions can
       // still take red anomalies when safe.
       locations.sort(
@@ -464,11 +463,34 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         (Math.min(...coreValues) >= 3 &&
           Math.max(...coreValues) - Math.min(...coreValues) <= 6);
       if (
-        locations.every((idx) => map[idx].type === "SYSTEM") &&
-        (!locations.length || redsNeeded <= 0) &&
-        balancedCore &&
-        validateLayout(map, slices)
-      ) {
+        !locations.every((idx) => map[idx].type === "SYSTEM") ||
+        (locations.length > 0 && redsNeeded > 0) ||
+        !balancedCore
+      )
+        continue;
+
+      if (minorFactionPool) {
+        const factions = shuffle(minorFactionPool);
+        for (const idx of shuffle(minorFactionSlots)) {
+          const canPlaceAnomaly = !neighbors[idx].some((neighbor) =>
+            anomalies.has(neighbor),
+          );
+          const choice = factions.findIndex((faction) => {
+            const id = factionSystems[faction]!.id;
+            return (
+              (!isAnomaly(id) || canPlaceAnomaly) &&
+              isPlacementLegal(map, idx, id, undefined, ANOMALY_RULES)
+            );
+          });
+          if (choice === -1) break;
+          const [faction] = factions.splice(choice, 1);
+          place(idx, factionSystems[faction]!.id);
+        }
+        if (minorFactionSlots.some((idx) => map[idx].type !== "SYSTEM"))
+          continue;
+      }
+
+      if (validateLayout(map, slices)) {
         return { slices, map, valid: true };
       }
     }
@@ -495,13 +517,13 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
     ) => {
       const mode = settings.minorFactionsMode?.mode;
       const eqMode = type === "miltyeq6plarge" ? mode : undefined;
-      let factions: FactionId[] = [];
+      let eqFactionPool: FactionId[] | undefined;
       if (eqMode === "random") {
-        factions = shuffle(
-          [...new Set(factionPool)].filter((id) => factionSystems[id]),
-          shared.length,
+        const count = layout.minorFactionsEqPositions?.length ?? 0;
+        eqFactionPool = [...new Set(factionPool)].filter(
+          (id) => factionSystems[id],
         );
-        if (factions.length !== shared.length) return undefined;
+        if (eqFactionPool.length < count) return undefined;
       }
       return roll(
         settings.numSlices,
@@ -515,7 +537,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         {
           shared: {
             fixedSlices: settings.presetSlices,
-            minorFactions: factions,
+            minorFactionPool: eqFactionPool,
             keepOpen: eqMode === "sharedPool" || eqMode === "separatePool",
           },
         },

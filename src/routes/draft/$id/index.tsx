@@ -31,6 +31,7 @@ import { HomeSystemSelectionPhase } from "./-sections/HomeSystemSelectionPhase";
 import { TexasFactionSelectionPhase } from "./-sections/TexasFactionSelectionPhase";
 import { TexasTileDraftPhase } from "./-sections/TexasTileDraftPhase";
 import { TexasMapBuildPhase } from "./-sections/TexasMapBuildPhase";
+import { getTexasTilePhaseColor, getTexasTilePhases, isTexasTilePhase } from "~/draft/texas/texasCompatibility";
 
 export const Route = createFileRoute("/draft/$id/")({
   params: {
@@ -129,6 +130,24 @@ function DraftPhase({ draftId }: { draftId: string }) {
 
   const currentPick = draft.pickOrder[draft.selections.length];
   if (typeof currentPick === "object" && currentPick?.kind === "simultaneous") {
+    if (isTexasTilePhase(currentPick.phase)) {
+      const color = getTexasTilePhaseColor(currentPick.phase);
+      const rounds = getTexasTilePhases(draft.settings.type)
+        .filter((phase) => getTexasTilePhaseColor(phase) === color);
+      const round = rounds.indexOf(currentPick.phase) + 1;
+      const title = color === "blue" ? "Blue tile draft" : "Red tile draft";
+      return (
+        <TexasTileDraftPhase
+          key={currentPick.phase}
+          phase={currentPick.phase}
+          title={rounds.length > 1 ? `${title}, round ${round} of ${rounds.length}` : title}
+          description={round === rounds.length
+            ? `Keep one ${color} tile. The last tile you receive is yours too.`
+            : `Keep one ${color} tile and pass the rest left.`}
+          color={color}
+        />
+      );
+    }
     switch (currentPick.phase) {
       case "priorityValue":
         return <PriorityValueSelectionPhase />;
@@ -136,33 +155,6 @@ function DraftPhase({ draftId }: { draftId: string }) {
         return <HomeSystemSelectionPhase />;
       case "texasFaction":
         return <TexasFactionSelectionPhase />;
-      case "texasBlueKeep1":
-        return (
-          <TexasTileDraftPhase
-            phase="texasBlueKeep1"
-            title="Blue tile draft, round 1"
-            description="Keep one blue tile and pass the rest left."
-            color="blue"
-          />
-        );
-      case "texasBlueKeep2":
-        return (
-          <TexasTileDraftPhase
-            phase="texasBlueKeep2"
-            title="Blue tile draft, round 2"
-            description="Keep one blue tile from the pass."
-            color="blue"
-          />
-        );
-      case "texasRedKeep":
-        return (
-          <TexasTileDraftPhase
-            phase="texasRedKeep"
-            title="Red tile draft"
-            description="Keep one red tile and pass the other left."
-            color="red"
-          />
-        );
     }
   }
 

@@ -33,14 +33,13 @@ import { ReferenceCardPacksConfigurationSection } from "./-components/ReferenceC
 import { SlicesConfigurationSection } from "./-components/SlicesConfigurationSection";
 import { KingsConfigurationSection } from "./-components/KingsConfigurationSection";
 import { DraftConfigurationPanel } from "./-components/DraftConfigurationPanel";
+import { ContentPacksSection } from "./-components/ContentPacksSection";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
 import { useDraftSettingsBuilder, useDraftNavigation } from "./-hooks";
 import { buildInitialTexasDraft } from "~/draft/buildInitialDraft";
 import { isLarge6p } from "~/draft/large6p/config";
-import {
-  getTexasSlotCounts,
-  TEXAS_TILES_PER_PLAYER,
-} from "~/draft/texas/texasCompatibility";
+import { getTexasSlotCounts } from "~/draft/texas/texasCompatibility";
+import { getSystemPool } from "~/utils/system";
 import { DiscordIntegrationModal } from "./-components/DiscordIntegrationModal";
 import { MinorFactionsInfoModal } from "./-components/MinorFactionsInfoModal";
 import { ContinueFromPresetModal } from "./-components/ContinueFromPresetModal";
@@ -210,11 +209,15 @@ function DraftPrechoice() {
     map.setSelectedMapType(mapType);
   };
 
-  const texasSlots = getTexasSlotCounts(map.selectedMapType);
-  const texasReason = `Texas style deals ${TEXAS_TILES_PER_PLAYER} tiles per player (${texasSlots.dealtTiles} total), but ${MAPS[map.selectedMapType].title} has ${texasSlots.openSlots} open systems, so the galaxy can't be completed. Choose a different map to use Texas style.`;
+  const texasSlots = getTexasSlotCounts(map.selectedMapType, getSystemPool(content.getTileGameSets()));
+  const texasReason = `Texas style deals ${texasSlots.dealtTiles} tiles, but ${MAPS[map.selectedMapType].title} has ${texasSlots.openSlots} open systems. Choose a different map to use Texas style.`;
+  const texasPoolTooSmall = draftMode === "texasStyle" && !texasSlots.enoughTiles;
+  const unavailable = draftMode === "texasStyle"
+    ? !texasSlots.supported || texasPoolTooSmall
+    : largePoolTooSmall;
 
   const handleContinue = () => {
-    if (largePoolTooSmall) return;
+    if (unavailable) return;
     if (draftMode === "twilightFalls") {
       const draftType = map.selectedMapType;
 
@@ -268,6 +271,14 @@ function DraftPrechoice() {
       const draft = buildInitialTexasDraft(texasSettings, player.players, {
         discord: discordData,
       });
+      if (!draft) {
+        notify({
+          tone: "warning",
+          title: "Not enough factions for Texas style",
+          message: "Enable another faction set or reduce the faction hand size.",
+        });
+        return;
+      }
       createDraft(draft);
     } else {
       // Base draft mode - use normal settings
@@ -463,9 +474,14 @@ function DraftPrechoice() {
                   {texasReason}
                 </p>
               )}
-              {largePoolTooSmall && (
+              {draftMode !== "texasStyle" && largePoolTooSmall && (
                 <Notice tone="warning" title="More system tiles needed">
                   Enable more tile sets to fill six slices and the shared map.
+                </Notice>
+              )}
+              {texasPoolTooSmall && (
+                <Notice tone="warning" title="More system tiles needed">
+                  Texas style needs {texasSlots.blueNeeded} blue and {texasSlots.redNeeded} red systems.
                 </Notice>
               )}
 
@@ -502,6 +518,7 @@ function DraftPrechoice() {
                       onChangeHandSize={texas.setFactionHandSize}
                       onToggleRedraw={texas.setAllowRedraw}
                     />
+                    <ContentPacksSection />
                   </>
                 )}
               </div>
@@ -514,7 +531,7 @@ function DraftPrechoice() {
                 block
                 icon={<IconPlayerPlay size={18} />}
                 className={classes.commit}
-                disabled={largePoolTooSmall}
+                disabled={unavailable}
                 {...continueHandlers}
               >
                 {commitLabel}
@@ -547,7 +564,7 @@ function DraftPrechoice() {
             </small>
             <b>{MODE_LABELS[draftMode]}</b>
           </span>
-          <Button variant="primary" disabled={largePoolTooSmall} {...continueHandlers}>
+          <Button variant="primary" disabled={unavailable} {...continueHandlers}>
             {draftMode === "texasStyle" ? "Start draft" : "Continue"}
           </Button>
         </div>

@@ -1,5 +1,6 @@
 import { factions } from "~/data/factionData";
 import { Draft, DraftSelection } from "~/types";
+import { getTexasTilePhaseColor, getTexasTilePhases, isTexasTilePhase } from "~/draft/texas/texasCompatibility";
 
 export function draftSelectionToMessage(
   playerName: string,
@@ -42,14 +43,14 @@ export function draftSelectionToMessage(
     if (selection.phase === "texasFaction") {
       return "Texas Style faction selection complete";
     }
-    if (selection.phase === "texasBlueKeep1") {
-      return "Texas Style blue keep (round 1) complete";
-    }
-    if (selection.phase === "texasBlueKeep2") {
-      return "Texas Style blue keep (round 2) complete";
-    }
-    if (selection.phase === "texasRedKeep") {
-      return "Texas Style red keep complete";
+    if (isTexasTilePhase(selection.phase)) {
+      const color = getTexasTilePhaseColor(selection.phase);
+      const rounds = getTexasTilePhases(draft.settings.type)
+        .filter((phase) => getTexasTilePhaseColor(phase) === color);
+      const round = rounds.indexOf(selection.phase) + 1;
+      return rounds.length > 1
+        ? `Texas Style ${color} keep (round ${round}) complete`
+        : `Texas Style ${color} keep complete`;
     }
   }
 
