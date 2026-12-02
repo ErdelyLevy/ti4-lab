@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useState, type ReactNode } from "react";
 import { IconArrowBackUp } from "@tabler/icons-react";
 import {
@@ -421,7 +422,7 @@ export function SliceSettingsModal({
                   />
                 </div>
                 <div className={cx(classes.mini, classes.miniWide)}>
-                  <img src="/legendary.webp" alt="" />
+                  <img src={appPath("/legendary.webp")} alt="" />
                   <b>Legendary planets</b>
                   <span className={classes.between}>
                     <small>between</small>
@@ -502,8 +503,8 @@ export function SliceSettingsModal({
             <WeightRow
               art={
                 <>
-                  <img src="/biotic.webp" alt="" />
-                  <img src="/warfare.webp" alt="" />
+                  <img src={appPath("/biotic.webp")} alt="" />
+                  <img src={appPath("/warfare.webp")} alt="" />
                 </>
               }
               title="Tech skip"
@@ -518,7 +519,7 @@ export function SliceSettingsModal({
               />
             </WeightRow>
             <WeightRow
-              art={<img src="/tradestation.png" alt="" />}
+              art={<img src={appPath("/tradestation.png")} alt="" />}
               title="Trade station"
               tooltip="Bonus value added for trade station planets"
             >
@@ -529,7 +530,7 @@ export function SliceSettingsModal({
               />
             </WeightRow>
             <WeightRow
-              art={<img className={classes.wtile} src="/entropic.png" alt="" />}
+              art={<img className={classes.wtile} src={appPath("/entropic.png")} alt="" />}
               title="Entropic scar"
               hint="Systems with the anomaly"
               tooltip="Bonus value added for systems with the Entropic Scar anomaly"
@@ -561,7 +562,7 @@ export function SliceSettingsModal({
           <h5>Legendaries</h5>
           <div className={classes.wlist}>
             <WeightRow
-              art={<img className={classes.wtile} src="/tiles/ST_66.png" alt="" />}
+              art={<img className={classes.wtile} src={appPath("/tiles/ST_66.png")} alt="" />}
               title="Hope's End"
             >
               <Weight
@@ -570,14 +571,14 @@ export function SliceSettingsModal({
                 onChange={(v) => handleSettingChange("hopesEndValue", v)}
               />
             </WeightRow>
-            <WeightRow art={<img src="/legendary.webp" alt="" />} title="Emelpar">
+            <WeightRow art={<img src={appPath("/legendary.webp")} alt="" />} title="Emelpar">
               <Weight
                 label="Emelpar"
                 value={s.emelparValue}
                 onChange={(v) => handleSettingChange("emelparValue", v)}
               />
             </WeightRow>
-            <WeightRow art={<img src="/legendary.webp" alt="" />} title="Industrex">
+            <WeightRow art={<img src={appPath("/legendary.webp")} alt="" />} title="Industrex">
               <Weight
                 label="Industrex"
                 value={s.industrexValue}
@@ -585,7 +586,7 @@ export function SliceSettingsModal({
               />
             </WeightRow>
             <WeightRow
-              art={<img src="/legendary.webp" alt="" />}
+              art={<img src={appPath("/legendary.webp")} alt="" />}
               title="Other legendary"
             >
               <Weight
@@ -599,7 +600,7 @@ export function SliceSettingsModal({
           <h5>On the path to Mecatol</h5>
           <div className={classes.wlist}>
             <WeightRow
-              art={<img className={classes.wtile} src="/tiles/ST_43.png" alt="" />}
+              art={<img className={classes.wtile} src={appPath("/tiles/ST_43.png")} alt="" />}
               title="Supernova"
               hint="Blocks the direct path"
               tooltip="Penalty applied when a supernova blocks the direct path to Mecatol Rex"
@@ -611,7 +612,7 @@ export function SliceSettingsModal({
               />
             </WeightRow>
             <WeightRow
-              art={<img className={classes.wtile} src="/tiles/ST_42.png" alt="" />}
+              art={<img className={classes.wtile} src={appPath("/tiles/ST_42.png")} alt="" />}
               title="Nebula"
               hint="On the direct path"
               tooltip="Penalty applied when a nebula is on the direct path to Mecatol Rex"

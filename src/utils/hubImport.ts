@@ -1,3 +1,5 @@
+import { appPath } from "~/utils/appPath";
+
 /**
  * Parses the hub import box: draft links separated by commas, spaces or new
  * lines. Accepts full urls (any host, so staging and old domains work), bare
@@ -39,7 +41,9 @@ export function parseImportToken(rawToken: string): ImportTarget {
   const path = pathOf(input);
 
   if (path !== undefined) {
-    const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
+    const prefix = appPath("/");
+    const relative = path.startsWith(prefix) ? path.slice(prefix.length) : path;
+    const segments = relative.split("/").filter(Boolean).map(decodeURIComponent);
     const [section, name] = segments;
     if (section === "draft" && name) {
       const key = stripPngSuffix(name).toLowerCase();

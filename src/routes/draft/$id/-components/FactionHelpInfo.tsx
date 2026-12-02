@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { Faction } from "~/types";
 import { IconEye, IconExternalLink } from "@tabler/icons-react";
 import { Grid, IconButton, Modal, Stack, Text, useDisclosure } from "~/ui";
@@ -61,7 +62,7 @@ export function FactionHelpInfo({ faction, compact = false }: Props) {
               </Text>
               <img
                 className={classes.image}
-                src={`/factioncards/${faction.id}.png`}
+                src={appPath(`/factioncards/${faction.id}.png`)}
                 alt={`${faction.name} faction card`}
               />
             </Stack>
@@ -72,7 +73,7 @@ export function FactionHelpInfo({ faction, compact = false }: Props) {
                 </Text>
                 <img
                   className={classes.image}
-                  src={faction.monument}
+                  src={appPath(faction.monument!)}
                   alt={`${faction.name} monument art`}
                 />
               </Stack>

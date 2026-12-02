@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import classes from "./FactionIcon.module.css";
 import { factions } from "~/data/factionData";
 import { FactionId } from "~/types";
@@ -22,7 +23,7 @@ export function FactionIcon({
   if (!visibleFrom && !hiddenFrom) {
     return (
       <img
-        src={factions[faction].iconPath}
+        src={appPath(factions[faction].iconPath!)}
         className={className}
         style={{ objectFit: "contain", ...style }}
         alt={factions[faction].name}
@@ -36,7 +37,7 @@ export function FactionIcon({
       className={[className, visibleFrom && classes[`from-${visibleFrom}`], hiddenFrom && classes[`below-${hiddenFrom}`]].filter(Boolean).join(" ")}
     >
       <img
-        src={factions[faction].iconPath}
+        src={appPath(factions[faction].iconPath!)}
         style={{ objectFit: "contain", width: "100%", height: "100%" }}
         alt={factions[faction].name}
       />

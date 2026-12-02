@@ -60,7 +60,7 @@ export async function generateDraftImageBuffer(
   drawBackground(ctx, dimensions.width, dimensions.height);
   drawMap(ctx, hydratedMap, hydratedPlayers, dimensions);
   drawBranding(ctx, dimensions.width, dimensions.height, {
-    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
+    urlText: `${getBaseUrl().replace(/^https?:\/\//, "")}/draft/${draftId}`,
   });
 
   // Return PNG buffer

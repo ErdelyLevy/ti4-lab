@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useNavigate } from "@tanstack/react-router";
 import {
   IconArrowBackUp,
@@ -137,7 +138,7 @@ export function DraftOrderSection() {
             <IconButton
               size="sm"
               label="Share draft image"
-              onClick={() => window.open(`/draft/${draftUrl}.png`, "_blank", "noreferrer")}
+              onClick={() => window.open(appPath(`/draft/${draftUrl}.png`), "_blank", "noreferrer")}
             >
               <IconShare />
             </IconButton>

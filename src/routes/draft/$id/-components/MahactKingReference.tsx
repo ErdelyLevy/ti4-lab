@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import type { CSSProperties } from "react";
 import { Row, Tag } from "~/ui";
 import { MahactKingReference as MahactKingReferenceData } from "~/data/mahactKingReferences";
@@ -18,7 +19,7 @@ export function MahactKingReference({ faction, reference }: Props) {
       <div className={classes.head}>
         <img
           className={classes.icon}
-          src={faction.iconPath}
+          src={appPath(faction.iconPath!)}
           alt=""
           aria-hidden
         />

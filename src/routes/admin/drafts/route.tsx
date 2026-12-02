@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import {
   Button,
   Chip,
@@ -737,7 +738,7 @@ function Actions({
     <Row gap={1} wrap={false} className={classes.actions}>
       <Tooltip label="Raw JSON">
         <a
-          href={`/admin/drafts/${draft.urlName ?? draft.id}/raw`}
+          href={appPath(`/admin/drafts/${draft.urlName ?? draft.id}/raw`)}
           className={classes.iconLink}
           aria-label="Raw JSON"
         >

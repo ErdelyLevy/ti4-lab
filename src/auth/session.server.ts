@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { useSession as openSession } from "@tanstack/react-start/server";
+import { appPath } from "~/utils/appPath";
 
 // Discord sign-in. The session is an encrypted httpOnly cookie holding the
 // Discord user id; the OAuth state and return path ride along during login.
@@ -35,7 +36,7 @@ export function userSession() {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      path: "/",
+      path: appPath("/"),
     },
   });
 }

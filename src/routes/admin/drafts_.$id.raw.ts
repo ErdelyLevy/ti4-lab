@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { draftByPrettyUrl } from "~/drizzle/draft.server";
 import { isAdmin } from "~/utils/adminAuth.server";
+import { appPath } from "~/utils/appPath";
 
 export const Route = createFileRoute("/admin/drafts_/$id/raw")({
   server: {
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/admin/drafts_/$id/raw")({
           const redirectTo = encodeURIComponent(pathname + search);
           return new Response(null, {
             status: 302,
-            headers: { Location: `/admin/login?redirectTo=${redirectTo}` },
+            headers: { Location: appPath(`/admin/login?redirectTo=${redirectTo}`) },
           });
         }
 

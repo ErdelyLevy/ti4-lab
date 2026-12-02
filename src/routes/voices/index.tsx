@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useEffect, useState, useMemo } from "react";
 import {
   Button,
@@ -384,9 +385,7 @@ const AnnouncerVoiceLineButton = ({
 const getSpotifyConfig = createServerFn().handler(() => {
   const clientId = process.env.SPOTIFY_OAUTH_CLIENT_ID;
   const redirectUrl = process.env.SPOTIFY_OAUTH_REDIRECT_URI;
-  if (!clientId || !redirectUrl) {
-    throw new Error("Missing Spotify credentials in environment variables");
-  }
+  if (!clientId || !redirectUrl) return null;
 
   return {
     spotifyClientId: clientId,
@@ -418,7 +417,7 @@ export const Route = createFileRoute("/voices/")({
 });
 
 function VoicesMaster() {
-  const { spotifyClientId, spotifyCallbackUrl } = Route.useLoaderData();
+  const spotifyConfig = Route.useLoaderData();
   const { factions: factionsParam, session: sessionId } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [factionSlots, setFactionSlots] = useState<FactionId[]>(() => {
@@ -780,21 +779,21 @@ function VoicesMaster() {
           )}
         </div>
 
-        <section className={styles.spotify} aria-label="Spotify">
+        {spotifyConfig && <section className={styles.spotify} aria-label="Spotify">
           <div className={styles.spotifyHead}>
             <span className={styles.spotifyTitle}>
               <IconBrandSpotify size={18} />
               Spotify
             </span>
             {accessToken ? (
-              <ButtonAnchor size="sm" variant="tertiary" href="/voices/logout">
+              <ButtonAnchor size="sm" variant="tertiary" href={appPath("/voices/logout")}>
                 Log out
               </ButtonAnchor>
             ) : (
               <SpotifyLoginButton
                 accessToken={accessToken}
-                spotifyCallbackUrl={spotifyCallbackUrl}
-                spotifyClientId={spotifyClientId}
+                spotifyCallbackUrl={spotifyConfig.spotifyCallbackUrl}
+                spotifyClientId={spotifyConfig.spotifyClientId}
               />
             )}
           </div>
@@ -843,7 +842,7 @@ function VoicesMaster() {
               />
             </>
           )}
-        </section>
+        </section>}
       </header>
 
       <section className={styles.announcer} aria-labelledby="announcer-title">

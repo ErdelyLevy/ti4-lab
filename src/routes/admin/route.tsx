@@ -11,12 +11,14 @@ import { IconLogout, IconShieldLock } from "@tabler/icons-react";
 import { MainAppShell } from "~/components/MainAppShell";
 import { Button } from "~/ui";
 import { getAdminStatus, logoutAdmin } from "~/server/admin.functions";
+import { appPath } from "~/utils/appPath";
 import classes from "./styles.module.css";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: async ({ location }) => {
     const { authEnabled, isAdmin } = await getAdminStatus();
-    const onLogin = location.pathname.startsWith("/admin/login");
+    const pathname = location.pathname.replace(/\/$/, "");
+    const onLogin = pathname === "/admin/login" || pathname === appPath("/admin/login");
     if (!isAdmin && !onLogin) {
       throw redirect({
         to: "/admin/login",

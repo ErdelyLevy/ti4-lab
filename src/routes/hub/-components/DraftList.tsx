@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -115,7 +116,7 @@ function DraftRow({ draft, isOwner, onRename }: { draft: HubDraft; isOwner: bool
   const router = useRouter();
   const status = draftStatus(draft);
   const progress = draftProgress(draft);
-  const href = `/draft/${draft.urlName}`;
+  const href = appPath(`/draft/${draft.urlName}`);
 
   const setArchived = async (archived: boolean) => {
     await editHubDraft({ data: { draftId: draft.draftId, archived } });
@@ -152,7 +153,7 @@ function DraftRow({ draft, isOwner, onRename }: { draft: HubDraft; isOwner: bool
             {draft.players.map((player, idx) => (
               <span key={idx} className={classes.player} title={player.factionId ? `${player.name}, ${factions[player.factionId]?.name}` : player.name}>
                 {player.factionId && factions[player.factionId] ? (
-                  <img src={factions[player.factionId].iconPath} alt="" />
+                  <img src={appPath(factions[player.factionId].iconPath!)} alt="" />
                 ) : (
                   <i className={classes.playerDot} />
                 )}

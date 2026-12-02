@@ -14,6 +14,7 @@ import io from "socket.io-client";
 import { SocketProvider } from "~/socketContext";
 import { ThemeProvider, Toaster, TooltipProvider, themeScript } from "~/ui";
 import { getPublicBaseUrl } from "~/server/publicEnv.functions";
+import { appPath } from "~/utils/appPath";
 
 type ColorScheme = "dark" | "light";
 
@@ -34,11 +35,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#070b16" },
     ],
     links: [
-      { rel: "apple-touch-icon", sizes: "76x76", href: "/apple-touch-icon.png" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
-      { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: "#5bbad5" },
+      { rel: "apple-touch-icon", sizes: "76x76", href: appPath("/apple-touch-icon.png") },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: appPath("/favicon-32x32.png") },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: appPath("/favicon-16x16.png") },
+      { rel: "manifest", href: appPath("/site.webmanifest") },
+      { rel: "mask-icon", href: appPath("/safari-pinned-tab.svg"), color: "#5bbad5" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -59,14 +60,14 @@ function RootDocument({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch((error) => {
+      navigator.serviceWorker.register(appPath("/sw.js")).catch((error) => {
         console.error("Service Worker registration failed:", error);
       });
     }
   }, []);
 
   useEffect(() => {
-    const socket = io();
+    const socket = io({ path: appPath("/socket.io") });
     setSocket(socket);
     return () => {
       socket.close();

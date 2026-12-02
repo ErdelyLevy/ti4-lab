@@ -24,7 +24,7 @@ const canonicalHost = createMiddleware().server(({ request, next }) => {
 
 const matchesOrigin = createServerOnlyFn(
   (origin: string, request: Request) =>
-    origin === (process.env.BASE_URL ? getBaseUrl() : new URL(request.url).origin),
+    origin === new URL(process.env.BASE_URL ? getBaseUrl() : request.url).origin,
 );
 
 const csrf = createCsrfMiddleware({

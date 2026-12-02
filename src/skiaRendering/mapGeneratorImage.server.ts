@@ -30,7 +30,7 @@ export async function generateMapGeneratorImageBuffer(
   drawBackground(ctx, dimensions.width, dimensions.height);
   drawMap(ctx, map, [], dimensions);
   drawBranding(ctx, dimensions.width, dimensions.height, {
-    urlText: `${new URL(getBaseUrl()).host}/map-generator`,
+    urlText: `${getBaseUrl().replace(/^https?:\/\//, "")}/map-generator`,
   });
 
   // Return PNG buffer

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { spotifyApi } from "~/vendors/spotifyApi";
+import { appPath } from "~/utils/appPath";
 
 // Spotify's OAuth redirect lands here.
 export const Route = createFileRoute("/voices/callback")({
@@ -8,12 +9,12 @@ export const Route = createFileRoute("/voices/callback")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const code = url.searchParams.get("code");
-        const voices = new URL("/voices", request.url);
+        const voices = appPath("/voices");
 
         if (!code) {
           return new Response(null, {
             status: 302,
-            headers: { Location: voices.toString() },
+            headers: { Location: voices },
           });
         }
 
@@ -26,14 +27,14 @@ export const Route = createFileRoute("/voices/callback")({
             process.env.SPOTIFY_OAUTH_CLIENT_SECRET!,
           );
 
-        const headers = new Headers({ Location: voices.toString() });
+        const headers = new Headers({ Location: voices });
         headers.append(
           "Set-Cookie",
-          `spotifyAccessToken=${accessToken}; Path=/; Max-Age=${expiresIn}; SameSite=Lax`,
+          `spotifyAccessToken=${accessToken}; Path=${appPath("/")}; Max-Age=${expiresIn}; SameSite=Lax`,
         );
         headers.append(
           "Set-Cookie",
-          `spotifyRefreshToken=${refreshToken}; Path=/; SameSite=Lax`,
+          `spotifyRefreshToken=${refreshToken}; Path=${appPath("/")}; SameSite=Lax`,
         );
         return new Response(null, { status: 302, headers });
       },

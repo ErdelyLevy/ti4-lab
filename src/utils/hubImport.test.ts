@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseImportText, parseImportToken } from "./hubImport";
 
 describe("parseImportToken", () => {
@@ -29,6 +29,22 @@ describe("parseImportToken", () => {
       kind: "multidraft",
       key: "calm-blue-sky",
     });
+  });
+
+  it("reads links from the configured subpath and from the original site", () => {
+    vi.stubEnv("BASE_URL", "/ti4/");
+    try {
+      expect(parseImportToken("https://erdely.ru/ti4/draft/brave-red-fox")).toMatchObject({
+        kind: "draft",
+        key: "brave-red-fox",
+      });
+      expect(parseImportToken("https://tidraft.com/draft/brave-red-fox")).toMatchObject({
+        kind: "draft",
+        key: "brave-red-fox",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("rejects links that aren't drafts", () => {

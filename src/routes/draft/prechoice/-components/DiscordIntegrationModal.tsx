@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { IconBrandDiscordFilled } from "@tabler/icons-react";
 import { ButtonAnchor, Code, Modal, Stack, Steps, Text } from "~/ui";
 import classes from "./DiscordIntegrationModal.module.css";
@@ -55,7 +56,7 @@ export function DiscordIntegrationModal({
               content: (
                 <img
                   className={classes.shot}
-                  src="/discorddraft.png"
+                  src={appPath("/discorddraft.png")}
                   alt="The /labdraft command in Discord"
                 />
               ),
@@ -69,7 +70,7 @@ export function DiscordIntegrationModal({
                   </Text>
                   <img
                     className={classes.shot}
-                    src="/discorddraftresponse.png"
+                    src={appPath("/discorddraftresponse.png")}
                     alt="The bot's reply with a draft link"
                   />
                 </>

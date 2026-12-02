@@ -36,13 +36,17 @@ export function getBaseUrl() {
     !["http:", "https:"].includes(url.protocol) ||
     url.username ||
     url.password ||
-    url.pathname !== "/" ||
+    !/^\/(?:[a-zA-Z0-9._~-]+\/)*[a-zA-Z0-9._~-]*$/.test(url.pathname) ||
     url.search ||
     url.hash
   ) {
     throw new Error(
-      "BASE_URL must be an HTTP(S) origin, such as https://draft.example.org",
+      "BASE_URL must be an HTTP(S) URL with an optional path, such as https://example.org/ti4",
     );
   }
-  return url.origin;
+  return url.origin + url.pathname.replace(/\/$/, "");
+}
+
+export function getBasePath() {
+  return new URL(getBaseUrl()).pathname.replace(/\/$/, "");
 }

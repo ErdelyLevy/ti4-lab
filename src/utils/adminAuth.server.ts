@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { useSession } from "@tanstack/react-start/server";
+import { appPath } from "~/utils/appPath";
 
 // Admin auth is a single shared password from ADMIN_PASSWORD. When it is
 // unset, admin routes are open (local dev). The session encryption key is
@@ -25,7 +26,7 @@ function adminSession(password: string) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      path: "/",
+      path: appPath("/"),
     },
   });
 }

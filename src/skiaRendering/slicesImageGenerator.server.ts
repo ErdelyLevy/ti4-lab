@@ -67,7 +67,7 @@ export async function generateDraftSlicesImage(
 
   // Draw branding
   drawBranding(ctx, canvasWidth, canvasHeight, {
-    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
+    urlText: `${getBaseUrl().replace(/^https?:\/\//, "")}/draft/${draftId}`,
     urlPosition: "inline",
     logoX: 20,
     logoY: 20,
@@ -171,7 +171,7 @@ export async function generatePresetDraftImage(
   });
 
   drawBranding(ctx, canvasWidth, canvasHeight, {
-    urlText: `${new URL(getBaseUrl()).host}/draft/${draftId}`,
+    urlText: `${getBaseUrl().replace(/^https?:\/\//, "")}/draft/${draftId}`,
     urlPosition: "inline",
     logoX: 20,
     logoY: 20,

@@ -4,7 +4,7 @@ import { createServer } from "http";
 import { NodeRequest, sendNodeResponse } from "srvx/node";
 import { Server } from "socket.io";
 import { startDiscordBot } from "~/discord/bot.server.js";
-import { initEnv } from "~/env.server.js";
+import { getBasePath, initEnv } from "~/env.server.js";
 import {
   metricsMiddleware,
   observeSocketConnection,
@@ -16,6 +16,7 @@ import {
 import { setSocketIO } from "~/websocket/broadcast.server.js";
 
 initEnv();
+const basePath = getBasePath();
 startEventLoopLagMonitor();
 
 const viteDevServer =
@@ -55,10 +56,10 @@ if (viteDevServer) {
     default: { fetch: (request: Request) => Promise<Response> };
   };
   app.use(
-    "/assets",
+    `${basePath}/assets`,
     express.static("dist/client/assets", { immutable: true, maxAge: "1y" }),
   );
-  app.use(express.static("dist/client", { maxAge: "1h" }));
+  app.use(basePath || "/", express.static("dist/client", { maxAge: "1h" }));
   // Everything else (pages, server routes, server functions) is Start's.
   app.all("/{*splat}", async (req, res) => {
     const response = await start.fetch(new NodeRequest({ req, res }));
@@ -70,6 +71,7 @@ if (viteDevServer) {
 const httpServer = createServer(app);
 // Attach the socket.io server to the HTTP server
 const io = new Server(httpServer, {
+  path: `${basePath}/socket.io`,
   connectionStateRecovery: {
     maxDisconnectionDuration: 2 * 60 * 1000,
     skipMiddlewares: true,

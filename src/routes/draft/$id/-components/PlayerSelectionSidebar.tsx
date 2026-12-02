@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { IconCheck } from "@tabler/icons-react";
 import { Bracket, Panel, PlayerHex, Tag, cx, playerVar } from "~/ui";
 import type { CSSProperties } from "react";
@@ -83,7 +84,7 @@ export function PlayerSelectionSidebar({
                   {faction ? (
                     <img
                       className={classes.faction}
-                      src={faction.iconPath}
+                      src={appPath(faction.iconPath!)}
                       alt={faction.name}
                     />
                   ) : (

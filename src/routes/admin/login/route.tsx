@@ -5,13 +5,15 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { loginAdmin } from "~/server/admin.functions";
+import { appPath } from "~/utils/appPath";
 
 /** Only allow sending people back into the admin pages. */
 function safeRedirect(value: unknown) {
-  const target = typeof value === "string" ? value : "";
-  return target.startsWith("/admin") && !target.startsWith("//")
+  const raw = typeof value === "string" ? value : "";
+  const target = raw.startsWith("/admin/") ? appPath(raw) : raw;
+  return target.startsWith(appPath("/admin/"))
     ? target
-    : "/admin/drafts";
+    : appPath("/admin/drafts");
 }
 
 export const Route = createFileRoute("/admin/login")({

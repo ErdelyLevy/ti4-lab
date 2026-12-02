@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { cx } from "~/ui";
 import type { HubRecord, HubRecordDraft } from "~/server/hub.functions";
@@ -95,7 +96,7 @@ export function CampaignRecord({ record }: { record: HubRecord }) {
                 return (
                   <a
                     key={draft.draftId}
-                    href={`/draft/${draft.urlName}`}
+                    href={appPath(`/draft/${draft.urlName}`)}
                     className={cx(classes.hex, tone)}
                     title={`${draftTitle(draft)}, ${formatDay(draft.createdAt)}: ${draftStatus(draft)}`}
                     aria-label={`${draftTitle(draft)}, ${formatDay(draft.createdAt)}, ${draftStatus(draft)}`}

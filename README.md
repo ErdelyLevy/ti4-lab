@@ -33,7 +33,7 @@ Open `http://localhost:3000/` in your browser.
 
 ## Self-hosting with Docker Compose
 
-From the repository directory, set the public HTTP or HTTPS origin in a local
+From the repository directory, set the public HTTP or HTTPS URL in a local
 `.env` file, then run `docker compose up --build -d`.
 
 ```dotenv
@@ -46,6 +46,11 @@ For local use, the defaults are `http://localhost:8080` and port `8080`.
 For HTTPS, route the dedicated hostname through your reverse proxy to
 `127.0.0.1:8080`. Preserve the public Host header and allow WebSocket upgrades
 on `/socket.io/`. Use the same port in `HOST_PORT` and the proxy upstream.
+
+To share a hostname with another site, set `BASE_URL=https://example.org/ti4`
+and rebuild the image. Forward only `/ti4/` to the app with its prefix intact.
+Redirect `/ti4` to `/ti4/` and allow WebSocket upgrades at `/ti4/socket.io/`.
+Set `ADMIN_PASSWORD` in `.env` before exposing the app publicly.
 
 Compose mounts the named `sqlite` volume at `/data`. The app creates and
 migrates `/data/sqlite.db` on startup, and container rebuilds reuse the volume.

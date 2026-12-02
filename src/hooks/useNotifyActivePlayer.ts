@@ -6,6 +6,7 @@ import {
 } from "~/utils/notifications";
 import { useHydratedDraft } from "./useHydratedDraft";
 import { useDraft } from "~/draftStore";
+import { appPath } from "~/utils/appPath";
 
 export function useNotifyActivePlayer() {
   const { activePlayer } = useHydratedDraft();
@@ -19,8 +20,8 @@ export function useNotifyActivePlayer() {
   const handleNotify = () => {
     const title = "It's your turn to draft!";
     const options = {
-      icon: "/icon.png",
-      badge: "/badge.png",
+      icon: appPath("/icon.png"),
+      badge: appPath("/badge.png"),
     };
     showNotification(title, options);
     playNotificationSound();

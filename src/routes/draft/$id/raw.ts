@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { validate as validateUUID } from "uuid";
 import { draftByPrettyUrl } from "~/drizzle/draft.server";
 import { prettyUrlForDraftId } from "~/utils/draftRedirect.server";
+import { appPath } from "~/utils/appPath";
 
 // Public JSON export of a draft, for tournament tooling and other scripts.
 // It's the same data the draft page already loads.
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/draft/$id/raw")({
           if (!urlName) return new Response("Not Found", { status: 404 });
           return new Response(null, {
             status: 302,
-            headers: { Location: `/draft/${urlName}/raw` },
+            headers: { Location: appPath(`/draft/${urlName}/raw`) },
           });
         }
 

@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import {
   IconShare,
   IconPlayerPlay,
@@ -97,7 +98,7 @@ export function FinalizedDraft() {
         <div className={classes.actions}>
           <ButtonAnchor
             variant="primary"
-            href={`/draft/${draftUrl}.png`}
+            href={appPath(`/draft/${draftUrl}.png`)}
             target="_blank"
             rel="noreferrer"
             icon={<IconShare size={18} />}

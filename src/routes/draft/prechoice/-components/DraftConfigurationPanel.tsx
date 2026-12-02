@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import {
   IconAdjustmentsHorizontal,
@@ -133,7 +134,7 @@ function ModeCard({
 }
 
 const factionArt = (id: FactionId) => (
-  <img src={factions[id].iconPath} alt="" />
+  <img src={appPath(factions[id].iconPath!)} alt="" />
 );
 
 export function DraftConfigurationPanel({ maxSlices }: Props) {

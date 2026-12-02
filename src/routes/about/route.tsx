@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { createFileRoute } from "@tanstack/react-router";
 import { ButtonAnchor, Heading, Row, Text } from "~/ui";
 import styles from "./styles.module.css";
@@ -84,8 +85,8 @@ function About() {
           <Text size="sm" weight={600} tone="muted">
             Some of our in-person games
           </Text>
-          <img src="/ourgame.jpg" alt="An in-person TI4 game on a table" />
-          <img src="/ourgame2.jpg" alt="Another in-person TI4 game" />
+          <img src={appPath("/ourgame.jpg")} alt="An in-person TI4 game on a table" />
+          <img src={appPath("/ourgame2.jpg")} alt="Another in-person TI4 game" />
         </div>
       </div>
     </MainAppShell>

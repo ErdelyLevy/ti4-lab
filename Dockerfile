@@ -29,7 +29,8 @@ RUN yarn install --frozen-lockfile --production=false --network-timeout=120000
 COPY --link . .
 
 # Build application
-RUN yarn run build
+ARG BASE_URL=
+RUN BASE_URL="$BASE_URL" yarn run build
 
 # Remove development dependencies
 RUN yarn install --frozen-lockfile --production=true --network-timeout=120000

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getViewer, signOut } from "~/server/hub.functions";
+import { appPath } from "~/utils/appPath";
 
 export const viewerQueryKey = ["viewer"] as const;
 
@@ -24,9 +25,9 @@ export function useSignOut() {
 /** Starts Discord sign-in, coming back to `returnTo` (default: this page). */
 export function signInHref(returnTo?: string) {
   const back =
-    returnTo ??
+    (returnTo ? appPath(returnTo) : undefined) ??
     (typeof window === "undefined"
-      ? "/hub"
+      ? appPath("/hub")
       : window.location.pathname + window.location.search);
-  return `/auth/discord?returnTo=${encodeURIComponent(back)}`;
+  return appPath(`/auth/discord?returnTo=${encodeURIComponent(back)}`);
 }

@@ -10,6 +10,7 @@ import {
 } from "~/auth/discord.server";
 import { sessionsEnabled, userSession } from "~/auth/session.server";
 import { upsertUserWithHub } from "~/drizzle/hub.server";
+import { appPath } from "~/utils/appPath";
 
 // "Sign in with Discord" starts here: /auth/discord?returnTo=/draft/new
 export const Route = createFileRoute("/auth/discord/")({
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/auth/discord/")({
         if (devSignInEnabled()) {
           const hub = await upsertUserWithHub(DEV_USER);
           await session.update({ userId: DEV_USER.id });
-          return redirectTo(returnTo ?? `/hub/${hub.slug}`);
+          return redirectTo(returnTo ?? appPath(`/hub/${hub.slug}`));
         }
 
         const state = randomBytes(16).toString("hex");

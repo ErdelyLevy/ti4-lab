@@ -1,4 +1,5 @@
 import { TechSpecialty } from "~/types";
+import { appPath } from "~/utils/appPath";
 
 const techIcon: Record<TechSpecialty, string> = {
   BIOTIC: "/biotic.webp",
@@ -15,7 +16,7 @@ type Props = {
 export function TechIcon({ techSpecialty, size = 20 }: Props) {
   return (
     <img
-      src={techIcon[techSpecialty]}
+      src={appPath(techIcon[techSpecialty])}
       style={{ width: size }}
       alt={techSpecialty}
     />

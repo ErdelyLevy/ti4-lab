@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import type { ReactNode } from "react";
 import { factions } from "~/data/factionData";
 import type { Draft, DraftSelection, FactionId } from "~/types";
@@ -67,7 +68,7 @@ function FactionImg({ id, ban }: { id: FactionId; ban?: boolean }) {
   if (!f) return null;
   return (
     <span className={cx(classes.icon, ban && classes.banned)}>
-      <img src={f.iconPath} alt="" />
+      <img src={appPath(f.iconPath!)} alt="" />
     </span>
   );
 }

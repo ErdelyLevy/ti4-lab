@@ -24,6 +24,7 @@ import { OriginalArtToggle } from "~/components/OriginalArtToggle";
 import { SaveDraftPresetModal, SaveToHubModal } from "./-components/SaveDraftPresetModal";
 import { BuilderSection } from "./-sections/BuilderSection";
 import { MAPS } from "~/routes/draft/prechoice/-maps";
+import { appPath } from "~/utils/appPath";
 import { Button, Code, Heading, Text, useDisclosure } from "~/ui";
 import classes from "./route.module.css";
 
@@ -63,7 +64,7 @@ function DraftNew() {
         if (new URLSearchParams(window.location.search).get("resume") === "save") {
           openSaveHub();
         }
-        router.history.replace("/draft/new", {});
+        router.history.replace(appPath("/draft/new"), {});
         return;
       }
       navigate({ to: "/draft/prechoice" });

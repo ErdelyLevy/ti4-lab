@@ -1,4 +1,5 @@
 import { getBaseUrl } from "~/env.server";
+import { appPath } from "~/utils/appPath";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -33,7 +34,9 @@ export const DEV_USER: DiscordUser = {
 export function redirectUri(request: Request) {
   return (
     process.env.DISCORD_OAUTH_REDIRECT_URI ??
-    new URL("/auth/discord/callback", process.env.BASE_URL ? getBaseUrl() : request.url).toString()
+    (process.env.BASE_URL
+      ? `${getBaseUrl()}/auth/discord/callback`
+      : new URL(appPath("/auth/discord/callback"), request.url).toString())
   );
 }
 

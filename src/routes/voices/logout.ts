@@ -1,19 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { appPath } from "~/utils/appPath";
 
 export const Route = createFileRoute("/voices/logout")({
   server: {
     handlers: {
-      GET: ({ request }) => {
+      GET: () => {
         const headers = new Headers({
-          Location: new URL("/voices", request.url).toString(),
+          Location: appPath("/voices"),
         });
         headers.append(
           "Set-Cookie",
-          "spotifyAccessToken=; Path=/; Max-Age=0; SameSite=Lax",
+          `spotifyAccessToken=; Path=${appPath("/")}; Max-Age=0; SameSite=Lax`,
         );
         headers.append(
           "Set-Cookie",
-          "spotifyRefreshToken=; Path=/; Max-Age=0; SameSite=Lax",
+          `spotifyRefreshToken=; Path=${appPath("/")}; Max-Age=0; SameSite=Lax`,
         );
         return new Response(null, { status: 302, headers });
       },

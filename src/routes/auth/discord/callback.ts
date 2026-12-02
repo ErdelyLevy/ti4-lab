@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { exchangeCode, redirectTo } from "~/auth/discord.server";
 import { userSession } from "~/auth/session.server";
 import { upsertUserWithHub } from "~/drizzle/hub.server";
+import { appPath } from "~/utils/appPath";
 
 // Discord's OAuth redirect lands here.
 export const Route = createFileRoute("/auth/discord/callback")({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/auth/discord/callback")({
         // Cancelled on Discord, or a forged/stale callback.
         if (!code || !state || state !== oauthState) {
           await session.update({ oauthState: undefined, returnTo: undefined });
-          return redirectTo(`/hub?signin=failed`);
+          return redirectTo(appPath("/hub?signin=failed"));
         }
 
         try {
@@ -26,11 +27,11 @@ export const Route = createFileRoute("/auth/discord/callback")({
           // Fresh session on sign-in: drop the login scratch state.
           await session.clear();
           await session.update({ userId: discordUser.id });
-          return redirectTo(returnTo ?? `/hub/${hub.slug}`);
+          return redirectTo(returnTo ?? appPath(`/hub/${hub.slug}`));
         } catch (error) {
           console.error("Discord sign-in failed", error);
           await session.update({ oauthState: undefined, returnTo: undefined });
-          return redirectTo(`/hub?signin=failed`);
+          return redirectTo(appPath("/hub?signin=failed"));
         }
       },
     },

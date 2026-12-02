@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { IconBrandDiscordFilled, IconCards, IconFileImport, IconShare } from "@tabler/icons-react";
 import type { CSSProperties } from "react";
@@ -57,7 +58,7 @@ function HubLanding() {
               <span>Share the page with your table. Anyone can follow along; only you can change it.</span>
             </li>
           </ul>
-          <ButtonAnchor href="/auth/discord" variant="discord" size="lg" icon={<IconBrandDiscordFilled />}>
+          <ButtonAnchor href={appPath("/auth/discord")} variant="discord" size="lg" icon={<IconBrandDiscordFilled />}>
             Sign in with Discord
           </ButtonAnchor>
         </div>

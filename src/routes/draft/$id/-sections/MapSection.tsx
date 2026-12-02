@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { useDimensions } from "~/hooks/useDimensions";
 import { getBoundedMapHeight } from "~/utils/positioning";
 import { useWindowDimensions } from "~/hooks/useWindowDimensions";
@@ -82,7 +83,7 @@ export function MapSection({ titleChildren }: Props) {
             // Map-only image (the header's Share image is the whole draft summary).
             <ButtonAnchor
               size="sm"
-              href={`/map-generator.png?map=${encodeURIComponent(encodeMapString(hydratedMap))}`}
+              href={appPath(`/map-generator.png?map=${encodeURIComponent(encodeMapString(hydratedMap))}`)}
               target="_blank"
               rel="noreferrer"
               icon={<IconShare size={15} />}

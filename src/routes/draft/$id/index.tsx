@@ -1,3 +1,4 @@
+import { appPath } from "~/utils/appPath";
 import { Button, Panel } from "~/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -173,7 +174,7 @@ function DraftPhase({ draftId }: { draftId: string }) {
     <PendingPickProvider>
       <PlanetFinder onSystemSelected={syncDraft} />
       <AudioAlertConsentModal />
-      <audio id="notificationSound" src="/chime.mp3" preload="auto">
+      <audio id="notificationSound" src={appPath("/chime.mp3")} preload="auto">
         <track kind="captions" />
       </audio>
       <CurrentPickBanner />
