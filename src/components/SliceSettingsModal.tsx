@@ -1,4 +1,5 @@
 import { appPath } from "~/utils/appPath";
+import { isLarge6p } from "~/draft/large6p/config";
 import { useState, type ReactNode } from "react";
 import { IconArrowBackUp } from "@tabler/icons-react";
 import {
@@ -83,7 +84,10 @@ function Count({
     if (value === undefined) return;
 
     if (minValue !== undefined) {
-      onChange(property, Math.max(minValue, value - 1));
+      onChange(
+        property,
+        allowUndefined && value === minValue ? undefined : Math.max(minValue, value - 1),
+      );
       return;
     }
 
@@ -97,7 +101,7 @@ function Count({
 
   const handleIncrease = () => {
     if (value === undefined) {
-      onChange(property, defaultValue ?? minValue ?? 0);
+      onChange(property, defaultValue ?? minValue ?? (allowUndefined ? 1 : 0));
     } else {
       onChange(property, value + 1);
     }
@@ -105,7 +109,7 @@ function Count({
 
   const decreaseDisabled =
     value === undefined ||
-    (minValue !== undefined && value <= minValue) ||
+    (minValue !== undefined && value <= minValue && !allowUndefined) ||
     (!allowUndefined && value <= 0);
 
   return (
@@ -195,9 +199,10 @@ function WeightRow({
 const fmt = (n: number) =>
   `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}`;
 
-/** Where the slice value range sits on a 0 to 20 scale. */
 function ValueTrack({ min, max }: { min?: number; max?: number }) {
-  const scale = 20;
+  const upper = Math.max(20, min ?? 0, max ?? 0);
+  const step = 5 * Math.ceil(upper / 30);
+  const scale = step * Math.ceil(upper / step);
   const pct = (v: number) => `${(Math.min(Math.max(v, 0), scale) / scale) * 100}%`;
   const left = min !== undefined ? pct(min) : "0%";
   const right = max !== undefined ? pct(max) : "100%";
@@ -214,7 +219,7 @@ function ValueTrack({ min, max }: { min?: number; max?: number }) {
         )}
       </div>
       <div className={classes.ticks}>
-        {[0, 5, 10, 15, 20].map((t) => (
+        {Array.from({ length: scale / step + 1 }, (_, i) => i * step).map((t) => (
           <span key={t}>{t}</span>
         ))}
       </div>
@@ -285,6 +290,9 @@ export function SliceSettingsModal({
 
   const name = FORMAT_NAMES[formatType];
   const s = localSettings;
+  const isLarge = isLarge6p(formatType);
+  const invalidRange = s.minSliceValue !== undefined &&
+    s.maxSliceValue !== undefined && s.minSliceValue > s.maxSliceValue;
   const exampleTech = 2 * s.techValue;
   const exampleTotal = 12 + exampleTech + s.nebulaOnPathPenalty;
 
@@ -316,6 +324,7 @@ export function SliceSettingsModal({
           </Button>
           <Button
             variant="primary"
+            disabled={invalidRange}
             onClick={() => {
               onSave(localSettings);
               onClose();
@@ -355,6 +364,9 @@ export function SliceSettingsModal({
             </div>
           </div>
           <ValueTrack min={s.minSliceValue} max={s.maxSliceValue} />
+          {invalidRange && <p className={classes.note} role="alert">
+            Minimum slice value cannot exceed the maximum.
+          </p>}
           <div className={classes.field}>
             <div className={classes.lbl}>
               <b>Minimum optimal</b>
@@ -382,12 +394,15 @@ export function SliceSettingsModal({
             </div>
           </div>
           <p className={classes.note}>
-            Step a limit below 1 to switch it off.
+            Use the minus button at the lowest value to switch off an optional limit.
           </p>
 
           {!isDisabled("minAlphaWormholes") && (
             <>
-              <h4>On the map</h4>
+              <h4>{isLarge ? "Slice pool and shared map" : "On the map"}</h4>
+              {isLarge && <p className={classes.note}>
+                Minimums apply to the slice pool. The legendary limit includes shared systems.
+              </p>}
               <div className={classes.mapGrid}>
                 <div className={classes.mini}>
                   <span
@@ -423,22 +438,22 @@ export function SliceSettingsModal({
                 </div>
                 <div className={cx(classes.mini, classes.miniWide)}>
                   <img src={appPath("/legendary.webp")} alt="" />
-                  <b>Legendary planets</b>
+                  <b>{isLarge ? "Legendary systems" : "Legendary planets"}</b>
                   <span className={classes.between}>
                     <small>between</small>
                     <Count
-                      label="Min legendary planets"
+                      label={isLarge ? "Min legendary systems" : "Min legendary planets"}
                       property="minLegendaries"
                       value={s.minLegendaries}
                       onChange={handleMinLegendariesChange}
                     />
                     <small>and</small>
                     <Count
-                      label="Max legendary planets"
+                      label={isLarge ? "Max legendary systems" : "Max legendary planets"}
                       property="maxLegendaries"
                       value={s.maxLegendaries}
                       onChange={handleMaxLegendariesChange}
-                      allowUndefined
+                      allowUndefined={isLarge}
                       defaultValue={defaults.maxLegendaries}
                       minValue={s.minLegendaries}
                     />
@@ -448,13 +463,13 @@ export function SliceSettingsModal({
             </>
           )}
 
-          {!isDisabled("safePathToMecatol") && (
+          {!isDisabled("highQualityAdjacent") && (
             <>
               <h4>
                 Slice quality <small>How many slices must have</small>
               </h4>
               <div className={classes.wlist}>
-                <div className={cx(classes.wrow, classes.qrow)}>
+                {!isDisabled("safePathToMecatol") && <div className={cx(classes.wrow, classes.qrow)}>
                   <span className={classes.wtxt}>
                     <b>Safe path to Mecatol</b>
                     <small>Slices with clear path to center</small>
@@ -465,7 +480,7 @@ export function SliceSettingsModal({
                     value={s.safePathToMecatol}
                     onChange={handleSettingChange}
                   />
-                </div>
+                </div>}
                 <div className={cx(classes.wrow, classes.qrow)}>
                   <span className={classes.wtxt}>
                     <b>High-quality adjacent</b>
@@ -480,8 +495,8 @@ export function SliceSettingsModal({
                 </div>
                 <div className={cx(classes.wrow, classes.qrow)}>
                   <span className={classes.wtxt}>
-                    <b>Safe center tile</b>
-                    <small>Slices with no empty/anomaly center</small>
+                    <b>{isLarge ? "Safe tile in front of home" : "Safe center tile"}</b>
+                    <small>{isLarge ? "The system straight ahead has a planet and no anomaly" : "Slices with no empty/anomaly center"}</small>
                   </span>
                   <Count
                     label="Safe center tile"

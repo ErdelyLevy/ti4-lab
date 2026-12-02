@@ -80,7 +80,7 @@ export const DEFAULT_SLICE_SETTINGS: Record<
   milty6plarge: {
     minOptimalInfluence: 6,
     minOptimalResources: 4,
-    minSliceValue: 15,
+    minSliceValue: 18,
     maxSliceValue: 24,
     safePathToMecatol: 0,
     centerTileNotEmpty: 0,
@@ -94,8 +94,8 @@ export const DEFAULT_SLICE_SETTINGS: Record<
   miltyeq6plarge: {
     minOptimalInfluence: 5,
     minOptimalResources: 4,
-    minSliceValue: 12,
-    maxSliceValue: 22,
+    minSliceValue: 15,
+    maxSliceValue: 23,
     safePathToMecatol: 0,
     centerTileNotEmpty: 0,
     highQualityAdjacent: 0,
@@ -106,9 +106,9 @@ export const DEFAULT_SLICE_SETTINGS: Record<
     ...DEFAULT_SLICE_VALUE_MODIFIERS,
   },
   heisen6plarge: {
-    minOptimalInfluence: 0,
-    minOptimalResources: 0,
-    minSliceValue: 8,
+    minOptimalInfluence: 3,
+    minOptimalResources: 2,
+    minSliceValue: 11,
     maxSliceValue: 18,
     safePathToMecatol: 0,
     centerTileNotEmpty: 0,

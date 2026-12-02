@@ -34,6 +34,14 @@ const maxAttempts = 700;
 export const LARGE_NUCLEUS_PATH = [0, 3];
 export const LARGE_6P_MIN_RED = 18;
 
+function resolveLimit(
+  value: number | null | undefined,
+  defaultValue: number | undefined,
+  unbounded: number,
+) {
+  return (value === undefined ? defaultValue : value) ?? unbounded;
+}
+
 type RollOptions = {
   existingMap?: Map;
   otherSlices?: SystemIds[];
@@ -171,16 +179,63 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
       sharedOptions && !sharedOptions.keepOpen
         ? shared.length - minorFactions.length
         : 0;
-    const minValue = config.minSliceValue ?? defaults.minSliceValue ?? 0;
-    const maxValue = config.maxSliceValue ?? defaults.maxSliceValue ?? Infinity;
+    const minValue = resolveLimit(
+      config.minSliceValue,
+      defaults.minSliceValue,
+      -Infinity,
+    );
+    const maxValue = resolveLimit(
+      config.maxSliceValue,
+      defaults.maxSliceValue,
+      Infinity,
+    );
+    const minResources = resolveLimit(
+      config.minOptimalResources,
+      defaults.minOptimalResources,
+      0,
+    );
+    const minInfluence = resolveLimit(
+      config.minOptimalInfluence,
+      defaults.minOptimalInfluence,
+      0,
+    );
+    const remainingSliceIds = otherSlices.flat();
+    const occupiedIds =
+      existingMap?.flatMap((tile) =>
+        tile.type === "SYSTEM" ? [tile.systemId] : [],
+      ) ?? [];
+    const usedLegendaries = [...remainingSliceIds, ...occupiedIds].filter(
+      (id) => isLegendary(systemData[id]),
+    ).length;
     const maxLegendaries =
-      config.maxLegendaries ??
-      (sharedOptions ? defaults.maxLegendaries : undefined);
+      resolveLimit(config.maxLegendaries, defaults.maxLegendaries, Infinity) -
+      usedLegendaries;
     const minima = [
       config.numAlphas ?? defaults.minAlphaWormholes,
       config.numBetas ?? defaults.minBetaWormholes,
       config.minLegendaries ?? defaults.minLegendaries,
+    ].map((count, i) =>
+      Math.max(
+        0,
+        count -
+          remainingSliceIds.filter((id) => special[i](systemData[id])).length,
+      ),
+    );
+    const path = layout.mecatolPathSystemIndices ?? [];
+    const qualityRules = [
+      (slice: SystemIds) => path.every((i) => slice[i] && !isAnomaly(slice[i])),
+      (slice: SystemIds) =>
+        !!systemData[slice[1]]?.planets.length && !isAnomaly(slice[1]),
+      (slice: SystemIds) =>
+        slice.slice(0, 3).some((id) => miltySystemTiers[id] === "high"),
     ];
+    const requiredQuality = [
+      config.safePathToMecatol,
+      config.centerTileNotEmpty,
+      config.highQualityAdjacent,
+    ].map((count, i) =>
+      Math.max(0, (count ?? 0) - otherSlices.filter(qualityRules[i]).length),
+    );
     const forcedSliceHomes =
       type === "milty6plarge" &&
       config.hasMinorFactions &&
@@ -202,13 +257,9 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
           (test, i) =>
             pool.filter((id) => test(systemData[id])).length < minima[i],
         ) ||
-        minima[2] > (maxLegendaries ?? Infinity) ||
+        minima[2] > maxLegendaries ||
         minima.some((count) => count > sliceCount) ||
-        [
-          config.safePathToMecatol,
-          config.centerTileNotEmpty,
-          config.highQualityAdjacent,
-        ].some((count) => (count ?? 0) > sliceCount))
+        requiredQuality.some((count) => count > sliceCount))
     )
       return undefined;
     const valueConfig = draftSliceValueConfig(
@@ -222,7 +273,6 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
         mecatolPathIndices: [],
       });
     const values = new globalThis.Map(pool.map((id) => [id, valueOf(id)]));
-    const path = layout.mecatolPathSystemIndices ?? [];
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       let slices = fixedSlices;
@@ -233,7 +283,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
           .slice(0, maxLegendaries);
         const eligible = shuffled.filter(
           (id) =>
-            maxLegendaries === undefined ||
+            maxLegendaries === Infinity ||
             !isLegendary(systemData[id]) ||
             allowedLegendaries.includes(id),
         );
@@ -303,22 +353,11 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
               if (
                 value < minValue ||
                 value > maxValue ||
-                resources + flex <
-                  (config.minOptimalResources ??
-                    defaults.minOptimalResources ??
-                    0) ||
-                influence + flex <
-                  (config.minOptimalInfluence ??
-                    defaults.minOptimalInfluence ??
-                    0) ||
-                (i < (config.safePathToMecatol ?? 0) &&
-                  path.some((j) => isAnomaly(placed[j]))) ||
-                (i < (config.centerTileNotEmpty ?? 0) &&
-                  (isAnomaly(placed[1]) || systems[1].planets.length === 0)) ||
-                (i < (config.highQualityAdjacent ?? 0) &&
-                  !placed
-                    .slice(0, 3)
-                    .some((id) => miltySystemTiers[id] === "high"))
+                resources + flex < minResources ||
+                influence + flex < minInfluence ||
+                qualityRules.some(
+                  (rule, j) => i < requiredQuality[j] && !rule(placed),
+                )
               )
                 continue;
               arranged.push(placed);
@@ -381,8 +420,7 @@ export function createLarge6pGenerator(layout: Layout, seats: number[][]) {
       for (const idx of locations) {
         const candidates = remaining.filter(
           (id) =>
-            (legends < (maxLegendaries ?? Infinity) ||
-              !isLegendary(systemData[id])) &&
+            (legends < maxLegendaries || !isLegendary(systemData[id])) &&
             (!isAnomaly(id) ||
               !neighbors[idx].some((adj) => anomalies.has(adj))) &&
             isPlacementLegal(

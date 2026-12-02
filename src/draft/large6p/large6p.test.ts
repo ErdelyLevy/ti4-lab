@@ -43,7 +43,12 @@ import {
 } from "../common/sliceGenerator";
 import { draftConfig } from "../draftConfig";
 import { formatForPlayerCount } from "../playerCountFormats";
-import { getMaxAvailableSlices } from "~/routes/draft/prechoice/-utils";
+import {
+  buildSliceGenerationConfig,
+  getMaxAvailableSlices,
+} from "~/routes/draft/prechoice/-utils";
+import { calculateSliceValue, draftSliceValueConfig } from "~/stats";
+import { DEFAULT_SLICE_SETTINGS } from "../sliceSettings";
 import { LARGE_6P_TYPES } from "./config";
 
 const gameSets: GameSet[] = ["base", "pok", "te"];
@@ -294,6 +299,99 @@ test("places six distinct minor factions in the shared Milty EQ Large slots", ()
   expect(
     homes.every((faction) => !initial!.availableFactions?.includes(faction!)),
   ).toBe(true);
+});
+
+const supportedPools: { packs: GameSet[]; limits: number[] }[] = [
+  { packs: ["base", "pok"], limits: [6, 6, 6] },
+  { packs: gameSets, limits: [7, 8, 8] },
+  { packs: [...gameSets, "unchartedstars"], limits: [9, 10, 12] },
+];
+
+test.each(supportedPools)(
+  "generates at the UI cap for $packs",
+  ({ packs, limits }) => {
+    for (const [i, type] of LARGE_6P_TYPES.entries()) {
+      seedRandom(811 + i);
+      const config = draftConfig[type];
+      const limit = getMaxAvailableSlices(type, packs, false);
+      expect(limit).toBe(limits[i]);
+      const defaults = DEFAULT_SLICE_SETTINGS[type];
+      const generation = buildSliceGenerationConfig(
+        type,
+        DEFAULT_SLICE_SETTINGS,
+        false,
+      );
+      const generated = config.generateMap?.(
+        {
+          ...settings(type, limit),
+          tileGameSets: packs,
+          sliceGenerationConfig: generation,
+        },
+        getSystemPool(packs),
+      );
+      expect(generated?.slices).toHaveLength(limit);
+      for (const slice of generated!.slices) {
+        const value = calculateSliceValue(
+          slice.map((id) => systemData[id]),
+          draftSliceValueConfig(config),
+        );
+        expect(value).toBeGreaterThanOrEqual(defaults.minSliceValue!);
+        expect(value).toBeLessThanOrEqual(defaults.maxSliceValue!);
+      }
+    }
+  },
+);
+
+test("disabled limits survive JSON and override the Large-format defaults", () => {
+  seedRandom(12);
+  const type = "milty6plarge";
+  const form = {
+    ...DEFAULT_SLICE_SETTINGS,
+    [type]: {
+      ...DEFAULT_SLICE_SETTINGS[type],
+      minSliceValue: undefined,
+      maxSliceValue: undefined,
+      minOptimalResources: undefined,
+      minOptimalInfluence: undefined,
+      maxLegendaries: undefined,
+      minLegendaries: 4,
+    },
+  };
+  const generation = JSON.parse(
+    JSON.stringify(buildSliceGenerationConfig(type, form, false)),
+  );
+  expect(generation).toMatchObject({
+    minSliceValue: null,
+    maxSliceValue: null,
+    minOptimalResources: null,
+    minOptimalInfluence: null,
+    maxLegendaries: null,
+  });
+  const draft = buildInitialDraft(
+    { ...settings(type), sliceGenerationConfig: generation },
+    players,
+  );
+  const sliceSystems =
+    draft?.slices.flatMap((slice) =>
+      slice.tiles.flatMap((tile) =>
+        tile.type === "SYSTEM" ? [systemData[tile.systemId]] : [],
+      ),
+    ) ?? [];
+  expect(
+    sliceSystems.filter((system) =>
+      system.planets.some((planet) => planet.legendary),
+    ).length,
+  ).toBeGreaterThanOrEqual(4);
+});
+
+test("Milty Large's minor factions keep the configured slice value range", () => {
+  const type = "milty6plarge";
+  const generation = buildSliceGenerationConfig(
+    type,
+    DEFAULT_SLICE_SETTINGS,
+    true,
+  );
+  expect(generation).toMatchObject({ minSliceValue: 18, maxSliceValue: 24 });
 });
 
 test("preserves the original six-player formats and seven-player large layout", () => {

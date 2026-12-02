@@ -48,11 +48,12 @@ export type SliceGenerationConfig = {
   numAlphas?: number;
   numBetas?: number;
   minLegendaries?: number;
-  maxLegendaries?: number;
-  maxSliceValue?: number;
-  minSliceValue?: number;
-  minOptimalInfluence?: number;
-  minOptimalResources?: number;
+  // Large formats use null for explicitly disabled limits. Omission uses defaults.
+  maxLegendaries?: number | null;
+  maxSliceValue?: number | null;
+  minSliceValue?: number | null;
+  minOptimalInfluence?: number | null;
+  minOptimalResources?: number | null;
 
   safePathToMecatol?: number;
   centerTileNotEmpty?: number;

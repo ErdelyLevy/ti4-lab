@@ -181,7 +181,7 @@ export const generateSlices = (
 
       const meetsMinLegendaries = legendaries >= minLegendaries;
       const meetsMaxLegendaries =
-        maxLegendaries === undefined || legendaries <= maxLegendaries;
+        legendaries <= (maxLegendaries ?? Infinity);
 
       return (
         alphas >= minAlphas &&

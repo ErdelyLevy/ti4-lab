@@ -1,7 +1,8 @@
 import type { ChoosableDraftType } from "./-maps";
-import type {
-  SliceGenerationSettings,
-  SliceSettingsFormatType,
+import {
+  DEFAULT_SLICE_SETTINGS,
+  type SliceGenerationSettings,
+  type SliceSettingsFormatType,
 } from "~/draft/sliceSettings";
 import type { FactionId, GameSet, SystemId } from "~/types";
 import { draftConfig } from "~/draft";
@@ -9,6 +10,7 @@ import { getSystemPool } from "~/utils/system";
 import { systemData } from "~/data/systemData";
 import { isLarge6p } from "~/draft/large6p/config";
 import { LARGE_6P_MIN_RED, large6pRedRange } from "~/draft/large6p/generate";
+import { isLegendary } from "~/draft/helpers/sliceGeneration";
 
 type SliceValueRange = {
   minSliceValue: number | undefined;
@@ -62,23 +64,25 @@ export const buildSliceGenerationConfig = (
 
   const settings = sliceSettings[formatType];
   const config = draftConfig[formatType];
+  const isLarge = isLarge6p(mapType);
   const { minSliceValue, maxSliceValue } = calculateSliceValueRange(
     settings,
-    hasMinorFactions,
+    hasMinorFactions && !isLarge,
   );
+  const disabledLimit = isLarge ? null : undefined;
 
   return {
-    minSliceValue,
-    maxSliceValue,
-    minOptimalInfluence: settings.minOptimalInfluence,
-    minOptimalResources: settings.minOptimalResources,
+    minSliceValue: minSliceValue ?? disabledLimit,
+    maxSliceValue: maxSliceValue ?? disabledLimit,
+    minOptimalInfluence: settings.minOptimalInfluence ?? disabledLimit,
+    minOptimalResources: settings.minOptimalResources ?? disabledLimit,
     safePathToMecatol: settings.safePathToMecatol,
     centerTileNotEmpty: settings.centerTileNotEmpty,
     highQualityAdjacent: settings.highQualityAdjacent,
     numAlphas: settings.minAlphaWormholes,
     numBetas: settings.minBetaWormholes,
     minLegendaries: settings.minLegendaries,
-    maxLegendaries: settings.maxLegendaries,
+    maxLegendaries: settings.maxLegendaries ?? disabledLimit,
     sliceValueModifiers: {
       entropicScarValue: settings.entropicScarValue,
       techValue: settings.techValue,
@@ -169,18 +173,51 @@ export function getMaxAvailableSlices(
 ) {
   const systemPool = getSystemPool(tileGameSets);
   if (isLarge6p(mapType)) {
-    const { numSystemsInSlice, modifiableMapTiles } = draftConfig[mapType];
+    const { numPlayers, numSystemsInSlice, modifiableMapTiles } =
+      draftConfig[mapType];
     const { total, red, blue } = countTileColors(systemPool);
     const range = large6pRedRange(mapType, hasMinorFactions);
     const shared = hasMinorFactions ? 0 : modifiableMapTiles.length;
-    for (let count = Math.floor((total - shared) / numSystemsInSlice); count > 0; count--) {
-      const sliceReds = Math.max(
-        range.min * count,
-        numSystemsInSlice * count - blue,
-        hasMinorFactions ? 0 : LARGE_6P_MIN_RED - shared + range.min * Math.max(0, count - 6),
-      );
-      if (sliceReds <= Math.min(range.max * count, red) &&
-        (hasMinorFactions || red >= LARGE_6P_MIN_RED)) return count;
+    const legends = countTileColors(
+      systemPool.filter((id) => isLegendary(systemData[id])),
+    );
+    const legendBudget = Math.min(
+      legends.total,
+      DEFAULT_SLICE_SETTINGS[mapType].maxLegendaries ?? Infinity,
+    );
+    const usable = total - legends.total + legendBudget;
+    // Extra draft candidates still use tiles. The six seats must be able to
+    // reach the red target even if players pick the six least red slices.
+    for (
+      let count = Math.floor((usable - shared) / numSystemsInSlice);
+      count >= numPlayers;
+      count--
+    ) {
+      for (
+        let extraRed = 0;
+        extraRed <= (range.max - range.min) * count;
+        extraRed++
+      ) {
+        const sliceReds = range.min * count + extraRed;
+        const fewestSeatedReds =
+          range.min * numPlayers + Math.max(0, extraRed - (count - numPlayers));
+        const minSharedReds = hasMinorFactions
+          ? 0
+          : Math.max(0, LARGE_6P_MIN_RED - fewestSeatedReds);
+        for (
+          let sharedReds = minSharedReds;
+          sharedReds <= shared;
+          sharedReds++
+        ) {
+          const reds = sliceReds + sharedReds;
+          const blues = count * numSystemsInSlice + shared - reds;
+          const legendsNeeded =
+            Math.max(0, reds - (red - legends.red)) +
+            Math.max(0, blues - (blue - legends.blue));
+          if (reds <= red && blues <= blue && legendsNeeded <= legendBudget)
+            return count;
+        }
+      }
     }
     return 0;
   }

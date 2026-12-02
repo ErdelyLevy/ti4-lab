@@ -93,7 +93,7 @@ export function coreRerollSlice(
       [...systemsInOtherSlices, ...systemsInMap].map((id) => systemData[id]?.faction),
     );
     const [slice] = config.generateSlicesForMap(1, availableSystems, {
-      ...configuration,
+      ...settings.sliceGenerationConfig,
       hasMinorFactions: !!settings.minorFactionsMode || configuration.hasMinorFactions,
       minorFactionPool: minorFactionPool?.filter((id) => !usedFactions.has(id)),
     }, map, otherSlices) ?? [];
