@@ -4,7 +4,7 @@ TI4 lab is a Twilight Imperium 4 drafting and map building tool. It supports mul
 
 ## What this fork adds
 
-This fork is based on [heisenbugged/ti4-lab at `2d71949`](https://github.com/heisenbugged/ti4-lab/commit/2d71949514df7a52454219394a71b75c589c7237). See the [full code comparison](https://github.com/ErdelyLevy/ti4-lab/compare/2d71949514df7a52454219394a71b75c589c7237...feature/large-drafts-6p) or try the [hosted fork](https://erdely.ru/ti4).
+This fork is based on [heisenbugged/ti4-lab at `2d71949`](https://github.com/heisenbugged/ti4-lab/commit/2d71949514df7a52454219394a71b75c589c7237). See the [full code comparison](https://github.com/ErdelyLevy/ti4-lab/compare/2d71949514df7a52454219394a71b75c589c7237...feature/large-drafts-6p).
 
 ### Large drafts for six players
 
